@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+    <rect width="420" height="420" fill="#555367"/>
+    <circle cx="210" cy="210" r="95" fill="#b5a2bb"/>
+    <path d="M131 157a95 95 0 0 1 133 137c-99 21-150-39-133-137" fill="#928299"/>
+    <g fill="none" stroke="#e2c6a5" transform="rotate(-30 210 210)">
+    <ellipse cx="210" cy="210" rx="181" ry="58" stroke-width="3"/>
+    <ellipse cx="210" cy="210" rx="162" ry="46" opacity=".5"/>
+    </g><g fill="#e2d4b9"><circle cx="72" cy="85" r="3"/><circle cx="355" cy="124" r="4"/><circle cx="98" cy="305" r="2"/><circle cx="317" cy="338" r="3"/></g>
+    <text x="24" y="50" font-family="Arial,sans-serif" font-size="10" letter-spacing="3" fill="#ece0c9">SATELLITE CLUB</text>
+    <rect x="16" y="365" width="388" height="38" rx="3" fill="#555367" fill-opacity=".9"/>
+    <text x="26" y="389" font-family="Arial,sans-serif" font-size="15" letter-spacing="2" fill="#ece0c9">ANOTHER ORBIT</text>
+    <text x="388" y="389" text-anchor="end" font-family="Arial,sans-serif" font-size="9" fill="#ece0c9">t.</text>
+    </svg>

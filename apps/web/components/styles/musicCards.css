@@ -1,0 +1,128 @@
+.music-card {
+  min-width: 0;
+}
+.cover-wrap {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #e0e3d7;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover-tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  background: #ffffffd9;
+  color: #3e4537;
+  border-radius: 3px;
+  padding: 4px 7px;
+  font-size: 8px;
+  letter-spacing: 0.3px;
+}
+.card-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 38px;
+  height: 38px;
+  background: #f9faf2;
+  color: #394331;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 12px #0002;
+  opacity: 0;
+  transform: translateY(5px);
+}
+.card-play svg {
+  width: 19px;
+  height: 19px;
+}
+.music-card:hover .card-play,
+.music-card:focus-within .card-play,
+.music-card.is-active .card-play {
+  opacity: 1;
+  transform: translateY(0);
+}
+.card-play:hover {
+  background: #e7eddb;
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 11px;
+}
+.card-meta > div {
+  min-width: 0;
+}
+.card-meta h3 {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-meta p {
+  font-size: 10px;
+  color: #8a8c80;
+  margin: 6px 0 0;
+}
+.card-meta .icon-button {
+  padding: 6px;
+}
+.card-meta .icon-button svg {
+  width: 16px;
+  height: 16px;
+}
+.music-card.is-active h3 {
+  color: #64784e;
+}
+@media (hover: none) {
+  .card-play {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 700px) {
+  .card-play {
+    opacity: 1;
+    transform: none;
+    width: 33px;
+    height: 33px;
+    right: 9px;
+    bottom: 9px;
+  }
+  .cover-tag {
+    left: 8px;
+    top: 8px;
+    font-size: 7px;
+  }
+  .card-meta h3 {
+    font-size: 11px;
+  }
+}
+.track-license {
+  font-size: 9px;
+  color: #727b65;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.track-license summary {
+  cursor: pointer;
+}
+.track-license p {
+  overflow-wrap: anywhere;
+}
+.track-license a {
+  display: inline-block;
+  margin-right: 10px;
+}

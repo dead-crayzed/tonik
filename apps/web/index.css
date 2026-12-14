@@ -1,0 +1,93 @@
+:root {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: #282923;
+  background: #f8f8f3;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --paper: #f8f8f3;
+  --ink: #282923;
+  --muted: #77796f;
+  --line: #e5e6dd;
+  --accent: #e87648;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+}
+button,
+input {
+  font: inherit;
+}
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+button {
+  color: inherit;
+}
+a {
+  color: inherit;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #b84c23;
+  outline-offset: 4px;
+}
+button {
+  border: 0;
+}
+svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+::selection {
+  background: #f3c5ab;
+}
+.icon-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+  background: transparent;
+  border-radius: 50%;
+  color: #74776d;
+  flex-shrink: 0;
+}
+.icon-button:hover {
+  background: #eaece2;
+  color: var(--ink);
+}
+.like-button.liked {
+  color: #c45430;
+}
+.like-button.liked svg {
+  fill: currentColor;
+}
+.skip-link {
+  position: fixed;
+  left: 20px;
+  top: -70px;
+  z-index: 20;
+  background: var(--ink);
+  color: white;
+  padding: 12px 20px;
+}
+.skip-link:focus {
+  top: 12px;
+}

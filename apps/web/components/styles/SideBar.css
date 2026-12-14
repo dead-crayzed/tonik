@@ -1,0 +1,245 @@
+.sidebar {
+  position: fixed;
+  inset: 0 auto 100px 0;
+  width: 232px;
+  border-right: 1px solid var(--line);
+  padding: 32px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  background: #f1f2e9;
+  overflow-y: auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  margin: 0 12px 52px;
+  text-decoration: none;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -2px;
+}
+.brand-dot {
+  color: var(--accent);
+}
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: 10px;
+  height: 29px;
+}
+.brand-mark i {
+  display: block;
+  width: 4px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--ink);
+  transform: rotate(17deg);
+}
+.brand-mark i:nth-child(2) {
+  height: 29px;
+}
+.brand-mark i:nth-child(3) {
+  height: 23px;
+}
+.brand-mark i:nth-child(4) {
+  height: 12px;
+}
+.sidebar-label {
+  display: block;
+  color: #888b7d;
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  margin: 0 12px 17px;
+  font-weight: 600;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 12px;
+  text-align: left;
+  border-radius: 6px;
+  font-size: 12px;
+  background: transparent;
+  margin-bottom: 5px;
+  color: #676b5e;
+}
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+}
+.nav-item.selected {
+  background: #e2e6d7;
+  color: #303b2d;
+  font-weight: 600;
+}
+.nav-item:hover {
+  background: #e8ebdf;
+}
+.nav-count {
+  margin-left: auto;
+  font-size: 10px;
+  color: #808573;
+}
+.sidebar-divider {
+  border-top: 1px solid #dfe2d5;
+  margin: 25px 12px;
+}
+.collection-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  background: transparent;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.collection-link:hover,
+.collection-active {
+  background: #e7e9de;
+}
+.collection-link small {
+  display: block;
+  color: #828676;
+  font-size: 10px;
+  margin-top: 5px;
+}
+.collection-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+}
+.collection-icon svg {
+  width: 15px;
+}
+.sage {
+  background: #d6ddc7;
+  color: #667151;
+}
+.peach {
+  background: #ecd6c4;
+  color: #ac7b59;
+}
+.lilac {
+  background: #dfdaeb;
+  color: #8a7ba2;
+}
+.sidebar-note {
+  margin: auto 9px 24px;
+  padding-top: 35px;
+}
+.little-star {
+  font-size: 44px;
+  color: #869078;
+}
+.sidebar-note h3 {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+  margin: 14px 0 9px;
+}
+.sidebar-note p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #838677;
+}
+.note-line {
+  display: block;
+  width: 28px;
+  height: 2px;
+  margin-top: 22px;
+  background: #bdc4ac;
+}
+.sidebar-footer {
+  font-size: 8px;
+  color: #949888;
+  letter-spacing: 1px;
+  margin: 0 12px;
+}
+@media (min-width: 1600px) {
+  .sidebar {
+    width: 260px;
+  }
+}
+@media (max-width: 1000px) {
+  .sidebar {
+    width: 194px;
+    padding: 28px 12px 18px;
+  }
+  .brand {
+    margin-bottom: 45px;
+  }
+  .nav-item {
+    font-size: 11px;
+    gap: 9px;
+  }
+  .sidebar-label {
+    font-size: 8px;
+  }
+}
+@media (max-height: 850px) and (min-width: 701px) {
+  .sidebar-note {
+    padding-top: 18px;
+  }
+  .sidebar-note h3 {
+    font-size: 14px;
+  }
+  .little-star {
+    font-size: 30px;
+  }
+  .sidebar-footer {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .sidebar {
+    position: static;
+    width: auto;
+    padding: 18px 20px 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    overflow: visible;
+  }
+  .brand {
+    font-size: 30px;
+    margin: 0 auto 0 0;
+  }
+  .brand-mark {
+    transform: scale(0.8);
+    margin-right: 5px;
+  }
+  .sidebar nav {
+    display: flex;
+    gap: 3px;
+  }
+  .nav-item {
+    width: 40px;
+    height: 40px;
+    font-size: 0;
+    padding: 10px;
+    margin: 0;
+  }
+  .nav-item svg {
+    width: 20px;
+    height: 20px;
+  }
+  .nav-count,
+  .sidebar-label,
+  .sidebar-divider,
+  .collection-links,
+  .sidebar-note,
+  .sidebar-footer {
+    display: none;
+  }
+}
