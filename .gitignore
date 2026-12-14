@@ -39,3 +39,8 @@ venv/
 .data/
 *.local
 *.sqlite*
+playwright-report/
+test-results/
+.blob-report/
+*.tsbuildinfo
+.vite/

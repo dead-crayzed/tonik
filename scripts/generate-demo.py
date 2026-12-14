@@ -3,6 +3,7 @@ Run from the repository root: python3 scripts/generate-demo.py
 Only the Python standard library is required. These are fictional demo tracks.
 """
 from pathlib import Path
+from html import escape
 import math
 import struct
 import wave
@@ -61,9 +62,9 @@ artworks = {
 for name, (background, ink, artist, title, shapes) in artworks.items():
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
     <rect width="420" height="420" fill="{background}"/>{shapes}
-    <text x="24" y="50" font-family="Arial,sans-serif" font-size="10" letter-spacing="3" fill="{ink}">{artist}</text>
+    <text x="24" y="50" font-family="Arial,sans-serif" font-size="10" letter-spacing="3" fill="{ink}">{escape(artist)}</text>
     <rect x="16" y="365" width="388" height="38" rx="3" fill="{background}" fill-opacity=".9"/>
-    <text x="26" y="389" font-family="Arial,sans-serif" font-size="15" letter-spacing="2" fill="{ink}">{title}</text>
+    <text x="26" y="389" font-family="Arial,sans-serif" font-size="15" letter-spacing="2" fill="{ink}">{escape(title)}</text>
     <text x="388" y="389" text-anchor="end" font-family="Arial,sans-serif" font-size="9" fill="{ink}">t.</text>
     </svg>'''
     (COVERS / f'{name}.svg').write_text(svg)

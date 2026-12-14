@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { demoTracks as tracks } from '../apps/web/data/demoTracks.ts';
@@ -9,7 +10,8 @@ for (const track of tracks) {
   assert.ok(track.title && track.author && track.genre, `Missing metadata: ${track.id}`);
   assert.ok(moods.includes(track.mood), `Unknown mood: ${track.id}`);
   const cover = readFileSync(new URL(`../public${track.image}`, import.meta.url), 'utf8');
-  assert.ok(cover.includes('<svg'), `Invalid SVG: ${track.id}`);
+  assert.equal((await sharp(Buffer.from(cover)).metadata()).format, 'svg', track.id);
+  await sharp(Buffer.from(cover)).resize(96).png().toBuffer();
   const audio = readFileSync(new URL(`../public${track.audio}`, import.meta.url));
   assert.equal(audio.toString('ascii', 0, 4), 'RIFF', `Invalid WAV: ${track.id}`);
   assert.equal(audio.toString('ascii', 8, 12), 'WAVE', `Invalid WAV format: ${track.id}`);
