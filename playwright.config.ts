@@ -26,5 +26,6 @@ export default defineConfig({
     url: baseURL + '/api/health',
     timeout: 90000,
     reuseExistingServer: false,
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
   },
 });

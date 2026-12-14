@@ -61,11 +61,15 @@ artworks = {
 
 for name, (background, ink, artist, title, shapes) in artworks.items():
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+    <title>{escape(artist)} — {escape(title)}</title>
+    <style>@media(max-width:360px){{.caption{{display:none}}}}</style>
     <rect width="420" height="420" fill="{background}"/>{shapes}
+    <g class="caption">
     <text x="24" y="50" font-family="Arial,sans-serif" font-size="10" letter-spacing="3" fill="{ink}">{escape(artist)}</text>
     <rect x="16" y="365" width="388" height="38" rx="3" fill="{background}" fill-opacity=".9"/>
     <text x="26" y="389" font-family="Arial,sans-serif" font-size="15" letter-spacing="2" fill="{ink}">{escape(title)}</text>
     <text x="388" y="389" text-anchor="end" font-family="Arial,sans-serif" font-size="9" fill="{ink}">t.</text>
+    </g>
     </svg>'''
     (COVERS / f'{name}.svg').write_text(svg)
 

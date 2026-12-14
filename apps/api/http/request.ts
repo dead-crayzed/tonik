@@ -14,6 +14,7 @@ export interface Context {
   user: User | null;
   mediaRoot: string;
   secure: boolean;
+  sessionName: 'sb_session' | 'tonik_sandbox';
   send(data: unknown, status?: number): void;
 }
 export function fail(message: string, status = 400): never {

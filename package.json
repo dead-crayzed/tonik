@@ -26,7 +26,8 @@
     "typecheck": "tsc -b",
     "format:check": "prettier --check apps packages scripts/*.{mjs,ts} tests/*.{mjs,ts} tests/ui tests/e2e *.ts --no-error-on-unmatched-pattern",
     "format": "prettier --write apps packages scripts/*.{mjs,ts} tests/*.{mjs,ts} tests/ui tests/e2e *.ts --no-error-on-unmatched-pattern",
-    "verify:catalog": "node scripts/verify-catalog.mjs"
+    "verify:catalog": "node scripts/verify-catalog.mjs",
+    "demo": "npm run build && node scripts/demo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

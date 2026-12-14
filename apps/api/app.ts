@@ -23,6 +23,7 @@ type Options = {
   database?: Database;
   appMedia?: string;
   secure?: boolean;
+  sessionName?: Context['sessionName'];
   storageOrigin?: string;
 };
 const read = (method: string) => method === 'GET' || method === 'HEAD';
@@ -50,6 +51,7 @@ export function createHandler({
   database: db,
   appMedia = resolve('.data/media-v2'),
   secure = false,
+  sessionName = 'sb_session',
   storageOrigin = '',
 }: Options) {
   const limit = limiter(360);
@@ -96,8 +98,20 @@ export function createHandler({
         )
           fail('Запрос отклонён.', 403);
         const path = name.startsWith('/api/studio/') ? name.slice(11) : name.slice(4);
-        const user = await currentUser(db, request);
-        await route({ db, request, response, url, path, method, user, send, mediaRoot: appMedia, secure });
+        const user = await currentUser(db, request, sessionName);
+        await route({
+          db,
+          request,
+          response,
+          url,
+          path,
+          method,
+          user,
+          send,
+          mediaRoot: appMedia,
+          secure,
+          sessionName,
+        });
         return;
       }
       if (!read(method)) methodNotAllowed();

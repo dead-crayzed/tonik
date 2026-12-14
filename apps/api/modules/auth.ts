@@ -18,18 +18,18 @@ const registration = credentials.extend({
   role: z.enum(['artist', 'listener']).default('artist'),
 });
 const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
-function sessionToken(req: IncomingMessage) {
-  return /(?:^|;\s*)sb_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
+function sessionToken(req: IncomingMessage, name: Context['sessionName']) {
+  return new RegExp('(?:^|;\\s*)' + name + '=([a-f0-9]{64})(?:;|$)').exec(req.headers.cookie || '')?.[1];
 }
 function setCookie(ctx: Context, token: string) {
   ctx.response.setHeader(
     'Set-Cookie',
-    `sb_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${token ? lifetime : 0}${ctx.secure ? '; Secure' : ''}`,
+    `${ctx.sessionName}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${token ? lifetime : 0}${ctx.secure ? '; Secure' : ''}`,
   );
 }
 const fields = 'u.id,u.email,u.name,u.role,a.id AS "artistId"';
-export async function currentUser(db: Query, req: IncomingMessage) {
-  const token = sessionToken(req);
+export async function currentUser(db: Query, req: IncomingMessage, name: Context['sessionName']) {
+  const token = sessionToken(req, name);
   if (!token) return null;
   return (
     (await db.get<User>(
@@ -77,7 +77,7 @@ export async function auth(ctx: Context) {
   const { request, db, method, path, send } = ctx;
   if (path === '/session' && method === 'GET') return send({ user: ctx.user });
   if (method !== 'POST') methodNotAllowed();
-  const old = sessionToken(request);
+  const old = sessionToken(request, ctx.sessionName);
   if (path === '/logout') {
     if (old) await db.run('DELETE FROM sessions WHERE token=?', tokenHash(old));
     setCookie(ctx, '');

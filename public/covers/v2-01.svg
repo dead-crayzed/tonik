@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+  <title>Волга в июле</title>
+  <rect width="420" height="420" fill="#ffcc6e"/>
+  <circle cx="194" cy="166" r="114" fill="#fb6439"/>
+  <path d="M0 200h420v220H0z" fill="#186996"/>
+  <path d="m0 227 133 9-102 19 196 18-136 21 198 19-91 19 114 26-260 62H0z" fill="#80babb"/>
+  <path d="m194 200 69 16-86 7 18 11-62 4 104 13-83 17 105 20-88 8 26 24-74-22 67-11-96-28 104-8-100-20 76-16z" fill="#ffca64"/>
+  <path d="M340 106v122l-58-14zm7 43 27 64-27 3zm-68 74 102-2-14 18h-70z" fill="#fff4db"/>
+</svg>

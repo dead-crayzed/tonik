@@ -1,8 +1,8 @@
 import '../apps/api/load-env.ts';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { demoTracks } from './demoTracks.ts';
+import { join } from 'node:path';
+import { tracks } from './demoSource.ts';
 import { readConfig } from '../apps/api/config.ts';
 import { createRepository } from '../apps/api/db/index.ts';
 import { prepareAudio } from '../apps/api/import/audio.ts';
@@ -13,12 +13,14 @@ const repository = await createRepository(config);
 const storage = createMediaStorage(config);
 const temporary = await mkdtemp(join(tmpdir(), 'tonik-seed-'));
 try {
-  for (const demo of demoTracks) {
+  for (const { track: demo, render } of tracks) {
     if (await repository.findBySource('tonik-demo', demo.id)) {
       console.log(`Already installed: ${demo.title}`);
       continue;
     }
-    const prepared = await prepareAudio(resolve('public', demo.audio.slice(1)), join(temporary, demo.id));
+    const source = join(temporary, demo.id + '.wav');
+    await writeFile(source, await render());
+    const prepared = await prepareAudio(source, join(temporary, demo.id), 'wav');
     const variants = [];
     for (const variant of prepared.variants) {
       const key = `audio/${demo.id}/${prepared.hash.slice(0, 16)}-${variant.bitrate}.mp3`;

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+  <title>Пересадка</title>
+  <rect width="420" height="420" fill="#ff542e"/>
+  <g fill="none" stroke="#171a1c" stroke-width="28">
+  <path d="M-20 360 302 38V-20M28 438 340 126V-30M97 443 438 102"/>
+  </g>
+  <path d="M31 27v151h56V125l219 219h-63v57h156V245h-55v55L124 84h58V27z" fill="#ffedba"/>
+  <circle cx="210" cy="210" r="50" fill="#161818"/><circle cx="210" cy="210" r="29" fill="#ffedba"/>
+</svg>

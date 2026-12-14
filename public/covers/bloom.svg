@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+    <title>JUNE &amp; THE SUN — IN BLOOM</title>
+    <style>@media(max-width:360px){.caption{display:none}}</style>
     <rect width="420" height="420" fill="#eed0be"/>
     <g fill="#cb7658" transform="translate(210 217)">
     <ellipse cy="-67" rx="40" ry="80"/><ellipse cy="-67" rx="40" ry="80" transform="rotate(60)"/>
@@ -6,8 +8,10 @@
     <ellipse cy="-67" rx="40" ry="80" transform="rotate(240)"/><ellipse cy="-67" rx="40" ry="80" transform="rotate(300)"/>
     <circle r="45" fill="#634e37"/><circle r="29" fill="#e6b570"/>
     </g><path d="M210 352v68" stroke="#747a50" stroke-width="8"/>
+    <g class="caption">
     <text x="24" y="50" font-family="Arial,sans-serif" font-size="10" letter-spacing="3" fill="#7c3d36">JUNE &amp; THE SUN</text>
     <rect x="16" y="365" width="388" height="38" rx="3" fill="#eed0be" fill-opacity=".9"/>
     <text x="26" y="389" font-family="Arial,sans-serif" font-size="15" letter-spacing="2" fill="#7c3d36">IN BLOOM</text>
     <text x="388" y="389" text-anchor="end" font-family="Arial,sans-serif" font-size="9" fill="#7c3d36">t.</text>
+    </g>
     </svg>
