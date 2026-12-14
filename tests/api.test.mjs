@@ -11,11 +11,23 @@ class ResponseRecorder extends Writable {
   headers = new Map();
   headersSent = false;
   chunks = [];
-  setHeader(name, value) { this.headers.set(name.toLowerCase(), String(value)); }
-  getHeader(name) { return this.headers.get(name.toLowerCase()); }
-  writeHead(status) { this.statusCode = status; this.headersSent = true; }
-  _write(chunk, _encoding, done) { this.chunks.push(Buffer.from(chunk)); done(); }
-  get body() { return Buffer.concat(this.chunks); }
+  setHeader(name, value) {
+    this.headers.set(name.toLowerCase(), String(value));
+  }
+  getHeader(name) {
+    return this.headers.get(name.toLowerCase());
+  }
+  writeHead(status) {
+    this.statusCode = status;
+    this.headersSent = true;
+  }
+  _write(chunk, _encoding, done) {
+    this.chunks.push(Buffer.from(chunk));
+    done();
+  }
+  get body() {
+    return Buffer.concat(this.chunks);
+  }
 }
 async function request(handler, url, headers = {}, method = 'GET') {
   const response = new ResponseRecorder();
@@ -28,8 +40,19 @@ test('byte ranges support open ends and suffixes; malformed/unsatisfiable ranges
   assert.deepEqual(parseRange('bytes=5-', 10), { start: 5, end: 9 });
   assert.deepEqual(parseRange('bytes=-3', 10), { start: 7, end: 9 });
   assert.deepEqual(parseRange('bytes=0-100', 10), { start: 0, end: 9 });
-  for (const header of ['bytes=10-', 'bytes=4-2', 'bytes=-0', 'bytes=-', 'bytes=0-1,3-4', 'items=0-2', 'bytes=9007199254740993-']) {
-    assert.throws(() => parseRange(header, 10), error => error.status === 416);
+  for (const header of [
+    'bytes=10-',
+    'bytes=4-2',
+    'bytes=-0',
+    'bytes=-',
+    'bytes=0-1,3-4',
+    'items=0-2',
+    'bytes=9007199254740993-',
+  ]) {
+    assert.throws(
+      () => parseRange(header, 10),
+      (error) => error.status === 416,
+    );
   }
 });
 
@@ -38,7 +61,12 @@ test('HTTP handler serves partial media, HEAD, ETag and bounded catalog requests
   const key = 'audio/test/0123456789abcdef-192.mp3';
   await mkdir(join(directory, 'audio/test'), { recursive: true });
   await writeFile(join(directory, key), '0123456789');
-  const repository = { async health() {}, async list(options) { return { items: [], total: 0, catalogTotal: 0, ...options }; } };
+  const repository = {
+    async health() {},
+    async list(options) {
+      return { items: [], total: 0, catalogTotal: 0, ...options };
+    },
+  };
   const handler = createHandler({ repository, mediaRoot: directory });
   try {
     const partial = await request(handler, `/media/${key}`, { range: 'bytes=2-5' });
@@ -63,9 +91,18 @@ test('HTTP handler serves partial media, HEAD, ETag and bounded catalog requests
     assert.equal(JSON.parse(catalog.body).query, 'ambient');
     assert.equal(JSON.parse(catalog.body).pageSize, 12);
     assert.equal((await request(handler, '/api/health')).statusCode, 200);
-    const broken = createHandler({ repository: { async health() { throw new Error('private database credentials'); } }, mediaRoot: directory });
+    const broken = createHandler({
+      repository: {
+        async health() {
+          throw new Error('private database credentials');
+        },
+      },
+      mediaRoot: directory,
+    });
     const unavailable = await request(broken, '/api/health');
     assert.equal(unavailable.statusCode, 503);
     assert.ok(!unavailable.body.toString().includes('credentials'));
-  } finally { await rm(directory, { recursive: true, force: true }); }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

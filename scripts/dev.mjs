@@ -8,12 +8,12 @@ let stopping = false;
 function stop(code = 0) {
   if (stopping) return;
   stopping = true;
-  children.forEach(child => child.kill('SIGTERM'));
+  children.forEach((child) => child.kill('SIGTERM'));
   process.exitCode = code;
 }
-children.forEach(child => {
+children.forEach((child) => {
   child.on('error', () => stop(1));
-  child.on('exit', code => stop(code ?? 1));
+  child.on('exit', (code) => stop(code ?? 1));
 });
 process.once('SIGINT', () => stop());
 process.once('SIGTERM', () => stop());

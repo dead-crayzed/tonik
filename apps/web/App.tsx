@@ -1,183 +1,105 @@
-import { useState } from 'react';
-import './App.css';
-import Studio from './components/Studio';
-import { filterReleases } from './data/releases';
-import useReleases from './hooks/useReleases';
-import MusicCard from './components/MusicCard';
-import Header from './components/Header';
-import Main from './components/Main';
-import Sidebar from './components/SideBar';
-import Player from './components/Player';
-import type { Mood, Track, View } from './data/tracks';
-import useFavorites from './hooks/useFavorites';
-import useCatalog from './hooks/useCatalog';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { useSession } from './app/context';
+import { useRoute, href } from './app/router';
+import Navigation, { Header } from './widgets/Navigation';
+import { useTracks } from './shared/useTracks';
+import HomePage from './pages/HomePage';
+import CatalogPage from './pages/CatalogPage';
+import { Loading } from './shared/ui';
+import PlaybackProvider from './features/player/PlaybackProvider';
+import Player from './features/player/Player';
+import SessionProvider from './app/SessionProvider';
 
-export default function App() {
-  const [view, setView] = useState<View>(window.location.hash === '#studio' ? 'studio' : 'home');
-  const { releases, releaseError, refreshReleases } = useReleases();
-  const [mood, setMood] = useState<Mood>('Все');
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(1);
-  const [currentTrack, setCurrentTrack] = useState<Track | null>(null);
-  const [queue, setQueue] = useState<Track[]>([]);
-  const [playing, setPlaying] = useState(false);
-  const { favorites, toggleFavorite } = useFavorites();
-  const favoriteIds = view === 'favorites' ? favorites : null;
-  const catalog = useCatalog({ query, mood, page, favoriteIds });
-  const visibleReleases = filterReleases(releases, query, mood, favoriteIds);
-  const activeTrack = currentTrack ?? catalog.items[0] ?? null;
+const Studio = lazy(() => import('./pages/StudioPage'));
+const Account = lazy(() => import('./pages/AccountPage'));
+const Playlists = lazy(() => import('./pages/PlaylistsPage'));
+const Artist = lazy(() => import('./pages/ArtistPage'));
+const Admin = lazy(() => import('./pages/AdminPage'));
 
-  function navigate(nextView: View) {
-    setView(nextView);
-    window.history.replaceState(null, '', nextView === 'studio' ? '#studio' : '#main');
-    setMood('Все');
-    setQuery('');
-    setPage(1);
+function Shell() {
+  const { user, ready, revision } = useSession();
+  const { page, id, number, query, mood } = useRoute();
+  const [visitedStudio, setVisitedStudio] = useState(page === 'studio');
+  const initial = useTracks({ pageSize: 12 }, revision);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.title =
+      'tonik. / ' +
+      {
+        home: 'Открыть',
+        catalog: 'Каталог',
+        artist: 'Артист',
+        account: 'Профиль',
+        studio: 'Студия',
+        admin: 'Модерация',
+        favorites: 'Избранное',
+        playlists: 'Плейлисты',
+        playlist: 'Плейлист',
+        history: 'История',
+        new: 'Новые голоса',
+        mix: 'Твой микс',
+        popular: 'В эфире',
+        following: 'Подписки',
+      }[page];
+  }, [page, id, number, query, mood]);
+  if (page === 'studio' && !visitedStudio) setVisitedStudio(true);
+  function content() {
+    switch (page) {
+      case 'home':
+        return <HomePage result={initial} />;
+      case 'artist':
+        return <Artist />;
+      case 'account':
+        return <Account />;
+      case 'playlists':
+      case 'playlist':
+        return <Playlists />;
+      case 'admin':
+        return <Admin />;
+      case 'studio':
+        return null;
+      default:
+        return <CatalogPage />;
+    }
   }
-
-  function selectMood(nextMood: Mood) {
-    setMood(nextMood);
-    setPage(1);
-  }
-
-  function playTrack(track: Track) {
-    setPlaying((current) => (activeTrack?.id === track.id ? !current : true));
-    setCurrentTrack(track);
-    // Snapshot the loaded page: searching later must not interrupt playback.
-    setQueue(
-      view !== 'studio' && visibleReleases.some((item) => item.id === track.id)
-        ? visibleReleases
-        : catalog.items.some((item) => item.id === track.id)
-          ? catalog.items
-          : [track],
-    );
-  }
-
   return (
-    <div className="app-shell">
-      <a className="skip-link" href={view === 'studio' ? '#studio-main' : '#main'}>
-        Перейти к музыке
-      </a>
-      <Sidebar
-        view={view}
-        mood={mood}
-        count={favorites.length}
-        onNavigate={navigate}
-        onMood={(nextMood) => {
-          navigate('home');
-          selectMood(nextMood);
+    <PlaybackProvider initial={initial.queue} key={user?.id ?? 'guest'}>
+      <a
+        className="skip"
+        href="#content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('content')?.focus();
         }}
-      />
+      >
+        К содержимому
+      </a>
+      <Navigation />
       <div className="workspace">
-        <Header
-          query={query}
-          onSearch={(value) => {
-            if (view === 'studio') navigate('home');
-            setQuery(value);
-            setPage(1);
-          }}
-        />
-        <div hidden={view !== 'studio'}>
-          <Studio
-            onPlay={playTrack}
-            onChanged={() => {
-              refreshReleases();
-              catalog.retry();
-            }}
-          />
+        <Header />
+        <main id="content" tabIndex={-1}>
+          <Suspense fallback={<Loading />}>
+            {ready || page === 'home' || page === 'catalog' ? content() : <Loading />}
+          </Suspense>
+          {visitedStudio && (
+            <div hidden={page !== 'studio'}>
+              <Suspense fallback={<Loading />}>{ready ? <Studio /> : <Loading />}</Suspense>
+            </div>
+          )}
+        </main>
+        <div className="site-end">
+          <a href={href('home')}>tonik.</a>
+          <span className="mono">Независимая музыкальная сцена / 02</span>
         </div>
-        {view !== 'studio' && (
-          <>
-            <Main
-              hasArtistFavorites={view === 'favorites' && visibleReleases.length > 0}
-              view={view}
-              mood={mood}
-              query={query}
-              tracks={catalog.items}
-              favorites={favorites}
-              currentId={activeTrack?.id ?? ''}
-              playing={playing}
-              onMood={selectMood}
-              onPlay={playTrack}
-              onLike={toggleFavorite}
-              onReset={() => navigate('home')}
-              total={catalog.total}
-              catalogTotal={catalog.catalogTotal}
-              page={page}
-              pageSize={catalog.pageSize}
-              loading={catalog.loading}
-              error={catalog.error}
-              onRetry={catalog.retry}
-              onPage={setPage}
-            >
-              {(view === 'home' || view === 'favorites') && (
-                <section className="artist-releases" aria-label="Релизы артистов">
-                  <div className="section-heading">
-                    <div>
-                      <span className="eyebrow">ПРЯМО ИЗ КОМНАТ И СТУДИЙ</span>
-                      <h2>{view === 'favorites' ? 'НАХОДКИ АРТИСТОВ' : 'НОВЫЕ ГОЛОСА ↗'}</h2>
-                    </div>
-                    <button className="text-button" onClick={() => navigate('studio')}>
-                      Загрузить свой трек ↗
-                    </button>
-                  </div>
-                  {releaseError && (
-                    <p role="alert">
-                      {releaseError} <button onClick={() => refreshReleases()}>Повторить</button>
-                    </p>
-                  )}
-                  <div className="music-grid">
-                    {visibleReleases.map((track) => (
-                      <div key={track.id}>
-                        <MusicCard
-                          track={track}
-                          active={activeTrack?.id === track.id}
-                          playing={playing}
-                          liked={favorites.includes(track.id)}
-                          onPlay={playTrack}
-                          onLike={toggleFavorite}
-                        />
-                        {track.story && <p className="release-story">{track.story}</p>}
-                      </div>
-                    ))}
-                  </div>
-                  {!releaseError && !releases.length && (
-                    <div className="release-invitation">
-                      <h3>ЗДЕСЬ БУДЕТ ТВОЯ МУЗЫКА.</h3>
-                      <p>Первым независимым голосом можешь стать ты.</p>
-                      <button className="primary-button" onClick={() => navigate('studio')}>
-                        Открыть кабинет артиста ↗
-                      </button>
-                    </div>
-                  )}
-                </section>
-              )}
-            </Main>
-          </>
-        )}
       </div>
-      {activeTrack ? (
-        <Player
-          track={activeTrack}
-          tracks={queue.length ? queue : catalog.items}
-          playing={playing}
-          liked={favorites.includes(activeTrack.id)}
-          onPlayingChange={setPlaying}
-          onPlayPause={() => {
-            setCurrentTrack(activeTrack);
-            if (!queue.length) setQueue(catalog.items);
-            setPlaying((value) => !value);
-          }}
-          onSelect={(track) => {
-            if (!queue.length) setQueue(catalog.items);
-            setCurrentTrack(track);
-            setPlaying(true);
-          }}
-          onLike={toggleFavorite}
-        />
-      ) : (
-        <footer className="player-placeholder">tonik · Выбери трек в каталоге, чтобы начать слушать</footer>
-      )}
-    </div>
+      <Player />
+    </PlaybackProvider>
+  );
+}
+export default function App() {
+  return (
+    <SessionProvider>
+      <Shell />
+    </SessionProvider>
   );
 }

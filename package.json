@@ -20,7 +20,13 @@
     "db:connect": "python3 scripts/connect-postgres.py",
     "db:connection:check": "node --env-file-if-exists=.env scripts/check-postgres-connection.mjs",
     "tracks:diagnose": "node --env-file-if-exists=.env scripts/diagnose-tracks.mjs",
-    "test:postgres": "node scripts/test-postgres.mjs"
+    "test:postgres": "node scripts/test-postgres.mjs",
+    "test:e2e": "playwright test",
+    "test:ui": "vitest run",
+    "typecheck": "tsc -b",
+    "format:check": "prettier --check apps packages scripts/*.{mjs,ts} tests/*.{mjs,ts} tests/ui tests/e2e *.ts --no-error-on-unmatched-pattern",
+    "format": "prettier --write apps packages scripts/*.{mjs,ts} tests/*.{mjs,ts} tests/ui tests/e2e *.ts --no-error-on-unmatched-pattern",
+    "verify:catalog": "node scripts/verify-catalog.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
@@ -56,6 +62,6 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   }
 }

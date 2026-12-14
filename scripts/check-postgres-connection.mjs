@@ -11,7 +11,9 @@ for (const purpose of ['api', 'importer']) {
     repository = await createRepository(config);
     const health = await repository.health();
     const page = await repository.list({ page: 1, pageSize: 1 });
-    console.log(`OK: ${purpose}; БД ${health.database}; роль ${health.username}; readOnly=${health.readOnly}; треков: ${page.catalogTotal}`);
+    console.log(
+      `OK: ${purpose}; БД ${health.database}; роль ${health.username}; readOnly=${health.readOnly}; треков: ${page.catalogTotal}`,
+    );
   } catch (error) {
     const { code, hint } = connectionDiagnostic(error);
     console.error(`Ошибка подключения ${purpose} (${code}). ${hint}`);

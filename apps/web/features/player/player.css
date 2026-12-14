@@ -1,0 +1,238 @@
+.player {
+  position: fixed;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 1.5fr) minmax(280px, 1fr);
+  gap: 2.2vw;
+  align-items: center;
+  bottom: var(--nav);
+  left: 0;
+  right: 0;
+  padding: 10px var(--pad);
+  height: var(--player);
+  z-index: 8;
+  background: var(--paper);
+  border-top: var(--edge);
+}
+.now,
+.player-actions,
+.sound,
+.transport,
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.now-cover {
+  width: 60px;
+  position: relative;
+  flex: none;
+  border: var(--edge);
+}
+.now-cover svg {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: 3px;
+  width: 19px;
+  height: 19px;
+  background: var(--ink);
+  color: var(--paper);
+  opacity: 0;
+}
+.now-cover:hover svg {
+  opacity: 1;
+}
+.now button {
+  font-weight: 800;
+}
+.player-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.transport {
+  gap: 9px;
+}
+.transport .play {
+  background: var(--ink);
+  color: var(--acid);
+  height: 43px;
+  width: 43px;
+}
+.transport .icon.play:hover {
+  background: var(--blue);
+}
+.transport .extra[aria-pressed='true'] {
+  background: var(--acid);
+  color: var(--ink);
+}
+.transport .extra svg {
+  width: 17px;
+  height: 17px;
+}
+.timeline {
+  width: 100%;
+}
+.timeline input {
+  min-width: 0;
+  flex: 1;
+}
+.timeline span {
+  font-size: 11px;
+}
+.timeline input,
+.sound input {
+  appearance: none;
+  margin: 0;
+  height: 22px;
+  background-color: transparent;
+  background-image: linear-gradient(var(--ink), var(--ink)), linear-gradient(#b5b4ac, #b5b4ac);
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size:
+    0% 4px,
+    100% 4px;
+  padding: 0;
+}
+.timeline input::-webkit-slider-thumb,
+.sound input::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: var(--acid);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.timeline input::-moz-range-thumb,
+.sound input::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  background: var(--acid);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.player-actions {
+  justify-content: flex-end;
+}
+.sound {
+  gap: 4px;
+}
+.sound select {
+  appearance: auto;
+  font: 500 11px var(--mono);
+  background: transparent;
+  border: 1px solid var(--ink);
+  padding: 7px 3px;
+}
+.sound input {
+  width: clamp(65px, 6vw, 125px);
+}
+.queue-entry {
+  width: 100%;
+}
+.queue-entry[aria-current='true'] {
+  background: var(--acid);
+}
+.expanded {
+  display: grid;
+  gap: 16px;
+}
+.expanded > .cover {
+  width: min(100%, 36dvh);
+  justify-self: center;
+  border: var(--edge);
+  box-shadow: var(--shadow);
+}
+.expanded .transport {
+  justify-content: center;
+}
+.expanded .play {
+  width: 54px;
+  height: 54px;
+}
+.playback-error {
+  position: absolute;
+  bottom: 100%;
+  padding: 6px 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+}
+@media (max-width: 980px) {
+  .player {
+    grid-template-columns: minmax(0, 1fr) minmax(255px, 1.2fr) 156px;
+    gap: 15px;
+  }
+  .player .sound input,
+  .player .sound button {
+    display: none;
+  }
+  .player .now-cover {
+    width: 48px;
+  }
+  .player .now {
+    gap: 8px;
+  }
+  .player .transport {
+    gap: 2px;
+  }
+}
+@media (max-width: 740px) {
+  .player {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0;
+    padding: 8px 10px;
+  }
+  .player .transport .extra,
+  .player .sound,
+  .player .timeline span {
+    display: none;
+  }
+  .player .transport {
+    gap: 0;
+  }
+  .player .timeline {
+    position: absolute;
+    top: -11px;
+    left: 0;
+    right: 0;
+  }
+  .player .timeline input {
+    height: 20px;
+  }
+  .player .now-cover {
+    width: 46px;
+  }
+  .player .now {
+    gap: 9px;
+  }
+  .player .now .truncate {
+    flex: 1;
+  }
+  .player .now .truncate > * {
+    font-size: 13px;
+  }
+  .player .play {
+    width: 40px;
+    height: 40px;
+  }
+  .player .icon {
+    width: 36px;
+  }
+  .expanded .sound input {
+    width: 20vw;
+  }
+}
+@media (max-width: 400px) {
+  .player .back {
+    display: none;
+  }
+  .expanded .transport {
+    gap: 4px;
+  }
+  .expanded .sound input {
+    width: 48px;
+  }
+}
