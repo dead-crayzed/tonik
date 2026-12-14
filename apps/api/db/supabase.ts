@@ -1,7 +1,10 @@
-import { escapeLike, toRecord } from '../catalog/query.mjs';
+import type { Config } from '../config.ts';
+import type { SourceTrack } from '../catalog/sync.ts';
+import type { ListOptions } from '../catalog/query.ts';
+import { escapeLike, toRecord } from '../catalog/query.ts';
 
-export function createSupabaseClient(config, fetcher = fetch) {
-  return async function request(path, options = {}) {
+export function createSupabaseClient(config: Config, fetcher = fetch) {
+  return async function request(path: string, options: RequestInit = {}) {
     const response = await fetcher(`${config.supabaseUrl}${path}`, {
       ...options,
       headers: { apikey: config.secretKey, ...options.headers },
@@ -13,19 +16,19 @@ export function createSupabaseClient(config, fetcher = fetch) {
   };
 }
 
-export function createSupabaseRepository(config, fetcher) {
+export function createSupabaseRepository(config: Config, fetcher?: typeof fetch) {
   const request = createSupabaseClient(config, fetcher);
   const table = '/rest/v1/tracks';
-  async function read(params) {
+  async function read(params: URLSearchParams) {
     return request(`${table}?${params}`, { headers: { Prefer: 'count=exact' } });
   }
-  function count(response) {
+  function count(response: Response) {
     const total = response.headers.get('content-range')?.split('/')[1];
     if (!total || total === '*') throw new Error('Supabase did not return catalog count');
     return Number(total);
   }
   return {
-    async list({ query = '', mood = 'Все', ids = null, page = 1, pageSize = 24 }) {
+    async list({ query = '', mood = 'Все', ids = null, page = 1, pageSize = 24 }: ListOptions) {
       const params = new URLSearchParams({
         select: 'payload',
         order: 'id.asc',
@@ -40,31 +43,33 @@ export function createSupabaseRepository(config, fetcher) {
         read(new URLSearchParams({ select: 'id', limit: '0' })),
       ]);
       return {
-        items: (await response.json()).map((row) => row.payload),
+        items: ((await response.json()) as { payload: SourceTrack }[]).map(
+          (row: { payload: SourceTrack }) => row.payload,
+        ),
         total: count(response),
         catalogTotal: count(all),
         page,
         pageSize,
       };
     },
-    async findBySource(provider, sourceId) {
+    async findBySource(provider: string, sourceId: string) {
       const params = new URLSearchParams({
         select: 'payload',
         source_provider: `eq.${provider}`,
         source_id: `eq.${sourceId}`,
         limit: '1',
       });
-      const rows = await (await read(params)).json();
+      const rows = (await (await read(params)).json()) as { payload: SourceTrack }[];
       return rows[0]?.payload || null;
     },
-    async upsert(track) {
+    async upsert(track: SourceTrack) {
       await request(`${table}?on_conflict=id`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
         body: JSON.stringify(toRecord(track)),
       });
     },
-    async recordJob(id, status, message = '') {
+    async recordJob(id: string, status: string, message = '') {
       // The CLI is single-worker. Attempts are local-run diagnostics, not a distributed lock.
       await request('/rest/v1/import_jobs?on_conflict=id', {
         method: 'POST',

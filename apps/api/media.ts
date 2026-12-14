@@ -1,10 +1,11 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import { resolve, relative, extname } from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { RequestError } from './catalog/query.mjs';
+import { RequestError } from './catalog/query.ts';
 
-export function parseRange(header, size) {
+export function parseRange(header: string | undefined, size: number) {
   if (!header) return null;
   const match = /^bytes=(\d*)-(\d*)$/.exec(header);
   if (!match || (!match[1] && !match[2]) || size === 0) throw new RequestError('Invalid byte range', 416);
@@ -24,7 +25,9 @@ export function parseRange(header, size) {
   return { start, end };
 }
 
-const contentTypes = {
+const contentTypes: Record<string, string> = {
+  '.woff2': 'font/woff2',
+  '.wav': 'audio/wav',
   '.mp3': 'audio/mpeg',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -36,7 +39,14 @@ const contentTypes = {
   '.ico': 'image/x-icon',
 };
 
-export async function serveFile(request, response, root, key, immutable = false, cacheControl) {
+export async function serveFile(
+  request: IncomingMessage,
+  response: ServerResponse,
+  root: string,
+  key: string,
+  immutable = false,
+  cacheControl?: string,
+) {
   const path = resolve(root, key);
   const rel = relative(resolve(root), path);
   if (
@@ -47,17 +57,46 @@ export async function serveFile(request, response, root, key, immutable = false,
     throw new RequestError('Not found', 404);
   }
   let info;
+  let actual: string;
   try {
-    const actual = await realpath(path);
+    actual = await realpath(path);
     const actualRoot = await realpath(root);
     if (relative(actualRoot, actual).startsWith('..')) throw new RequestError('Not found', 404);
     info = await stat(actual);
   } catch (error) {
-    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') throw new RequestError('Not found', 404);
+    if (['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? ''))
+      throw new RequestError('Not found', 404);
     throw error;
   }
   if (!info.isFile()) throw new RequestError('Not found', 404);
-  const etag = `"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+  let encoded = '';
+  const ext = extname(key);
+  if (['.js', '.css', '.html', '.svg'].includes(ext) && !request.headers.range) {
+    response.setHeader('Vary', 'Accept-Encoding');
+    const accepted = (request.headers['accept-encoding'] || '')
+      .split(',')
+      .map((v) => v.trim().split(';q='))
+      .filter((v) => Number(v[1] ?? 1) > 0)
+      .map((v) => v[0]);
+    for (const [codec, suffix] of [
+      ['br', '.br'],
+      ['gzip', '.gz'],
+    ] as const) {
+      if (!accepted.includes(codec)) continue;
+      try {
+        const compressed = await stat(actual + suffix);
+        if (!compressed.isFile() || compressed.mtimeMs < info.mtimeMs) continue;
+        actual += suffix;
+        info = compressed;
+        encoded = codec;
+        response.setHeader('Content-Encoding', codec);
+        break;
+      } catch {
+        /* A development build may have no compressed variant. */
+      }
+    }
+  }
+  const etag = `"${encoded}${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
   response.setHeader('ETag', etag);
   response.setHeader('Accept-Ranges', 'bytes');
   response.setHeader(
@@ -73,7 +112,9 @@ export async function serveFile(request, response, root, key, immutable = false,
   let range;
   try {
     range = parseRange(
-      !request.headers['if-range'] || request.headers['if-range'] === etag ? request.headers.range : null,
+      !request.headers['if-range'] || request.headers['if-range'] === etag
+        ? request.headers.range
+        : undefined,
       info.size,
     );
   } catch (error) {
@@ -89,5 +130,5 @@ export async function serveFile(request, response, root, key, immutable = false,
     response.end();
     return;
   }
-  await pipeline(createReadStream(path, { start, end }), response);
+  await pipeline(createReadStream(actual, { start, end }), response);
 }

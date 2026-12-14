@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { downloadAudio } from './download.mjs';
-import { prepareAudio } from './audio.mjs';
+import { prepareAudio } from './audio.ts';
 
 export async function installTrack(
   item,

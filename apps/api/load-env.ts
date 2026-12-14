@@ -4,6 +4,6 @@ import { fileURLToPath } from 'node:url';
 try {
   process.loadEnvFile(fileURLToPath(new URL('../../.env.postgres.local', import.meta.url)));
 } catch (error) {
-  if (error.code !== 'ENOENT')
+  if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
     throw new Error('Cannot read .env.postgres.local; check its file permissions', { cause: error });
 }

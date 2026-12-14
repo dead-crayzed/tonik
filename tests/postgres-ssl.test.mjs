@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
-import { postgresPoolOptions } from '../apps/api/db/postgres-options.mjs';
-import { connectionDiagnostic } from '../apps/api/db/connection-diagnostic.mjs';
+import { postgresPoolOptions } from '../apps/api/db/postgres-options.ts';
+import { connectionDiagnostic } from '../apps/api/db/connection-diagnostic.ts';
 
 function options(host, query = 'sslmode=prefer') {
   return postgresPoolOptions({ databaseUrl: `postgresql://api:test-password@${host}:5432/tonik_db?${query}`, purpose: 'api' });

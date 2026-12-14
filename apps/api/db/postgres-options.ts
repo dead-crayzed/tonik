@@ -1,6 +1,6 @@
 // pg 8 treats sslmode=prefer as mandatory verified TLS; unlike libpq it does
 // not fall back when a server responds that it does not support TLS.
-export function postgresPoolOptions(config) {
+export function postgresPoolOptions(config: { databaseUrl: string; purpose: string }) {
   const url = new URL(config.databaseUrl);
   const host = (url.searchParams.getAll('host').at(-1) || url.hostname).replace(/^\[|\]$/g, '').toLowerCase();
   const loopback = ['127.0.0.1', 'localhost', '::1'].includes(host);

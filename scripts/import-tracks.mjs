@@ -1,13 +1,13 @@
-import '../apps/api/load-env.mjs';
+import '../apps/api/load-env.ts';
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { readConfig } from '../apps/api/config.mjs';
-import { createRepository } from '../apps/api/db/index.mjs';
-import { connectionDiagnostic } from '../apps/api/db/connection-diagnostic.mjs';
+import { readConfig } from '../apps/api/config.ts';
+import { createRepository } from '../apps/api/db/index.ts';
+import { connectionDiagnostic } from '../apps/api/db/connection-diagnostic.ts';
 import { createMediaStorage } from '../apps/api/import/storage.mjs';
-import { checkAudioTools } from '../apps/api/import/audio.mjs';
+import { checkAudioTools } from '../apps/api/import/audio.ts';
 import { validateManifest } from '../apps/api/import/manifest.mjs';
 import { downloadAudio } from '../apps/api/import/download.mjs';
 import { checkCurl } from '../apps/api/import/curl.mjs';

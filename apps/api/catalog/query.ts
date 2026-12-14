@@ -1,13 +1,16 @@
-export const moods = ['Для фокуса', 'Расслабиться', 'Зарядиться', 'Помечтать'];
+import { moods as allMoods, limits } from '../../../packages/contracts/index.ts';
+import type { SourceTrack } from './sync.ts';
+export const moods: string[] = allMoods.slice(1);
 export class RequestError extends Error {
-  constructor(message, status = 400) {
+  status: number;
+  constructor(message: string, status = 400) {
     super(message);
     this.status = status;
   }
 }
 
-export function parseCatalogQuery(params) {
-  function integer(name, fallback, maximum) {
+export function parseCatalogQuery(params: URLSearchParams) {
+  function integer(name: string, fallback: number, maximum: number) {
     const raw = params.get(name);
     if (raw === null) return fallback;
     if (!/^[1-9]\d*$/.test(raw)) throw new RequestError(`Invalid ${name}`);
@@ -16,22 +19,22 @@ export function parseCatalogQuery(params) {
     return value;
   }
   const query = (params.get('query') || '').trim().toLocaleLowerCase('ru');
-  if (query.length > 100) throw new RequestError('Search is limited to 100 characters');
+  if (query.length > limits.search) throw new RequestError('Search is limited to 100 characters');
   const mood = params.get('mood') || 'Все';
   if (mood !== 'Все' && !moods.includes(mood)) throw new RequestError('Unknown mood');
   const rawIds = params.get('ids');
   const ids = rawIds === null ? null : [...new Set(rawIds.split(',').filter(Boolean))];
-  if (ids && (ids.length > 100 || ids.some((id) => !/^[a-z0-9-]{1,100}$/.test(id)))) {
+  if (ids && (ids.length > limits.guestFavorites || ids.some((id) => !/^[a-z0-9-]{1,100}$/.test(id)))) {
     throw new RequestError('Invalid track IDs (maximum 100)');
   }
   return { query, mood, ids, page: integer('page', 1, 100000), pageSize: integer('pageSize', 24, 50) };
 }
 
-export function escapeLike(value) {
+export function escapeLike(value: string) {
   return value.replace(/[\\%_*]/g, (character) => `\\${character}`);
 }
 
-export function toRecord(track) {
+export function toRecord(track: SourceTrack) {
   return {
     id: track.id,
     source_provider: track.source.provider,
@@ -41,3 +44,5 @@ export function toRecord(track) {
     payload: track,
   };
 }
+
+export type ListOptions = Partial<ReturnType<typeof parseCatalogQuery>>;

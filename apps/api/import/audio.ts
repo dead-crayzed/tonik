@@ -1,9 +1,11 @@
+import { createReadStream } from 'node:fs';
+import { limits } from '../../../packages/contracts/index.ts';
 import { spawn } from 'node:child_process';
-import { mkdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
-function run(command, args) {
+function run(command: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'], timeout: 90000 });
     let output = '';
@@ -11,7 +13,9 @@ function run(command, args) {
       if (output.length < 262144) output += chunk;
     });
     child.stderr.resume();
-    child.once('error', (error) => reject(new Error(`${command} unavailable (${error.code || 'error'})`)));
+    child.once('error', (error: NodeJS.ErrnoException) =>
+      reject(new Error(`${command} unavailable (${error.code || 'error'})`)),
+    );
     child.once('close', (code) =>
       code === 0
         ? resolve(output)
@@ -20,7 +24,7 @@ function run(command, args) {
   });
 }
 
-export async function prepareAudio(input, directory, inputFormat) {
+export async function prepareAudio(input: string, directory: string, inputFormat?: string) {
   const safeInput = inputFormat ? ['-protocol_whitelist', 'file,pipe', '-f', inputFormat] : [];
   const metadata = JSON.parse(
     await run('ffprobe', [
@@ -37,7 +41,12 @@ export async function prepareAudio(input, directory, inputFormat) {
     ]),
   );
   const duration = Number(metadata.format?.duration);
-  if (!metadata.streams?.length || !Number.isFinite(duration) || duration <= 0 || duration > 900) {
+  if (
+    !metadata.streams?.length ||
+    !Number.isFinite(duration) ||
+    duration <= 0 ||
+    duration > limits.audioSeconds
+  ) {
     throw new Error('Audio must contain a valid stream and last between 0 and 900 seconds');
   }
   await mkdir(directory, { recursive: true });
@@ -56,6 +65,10 @@ export async function prepareAudio(input, directory, inputFormat) {
       '-map',
       '0:a:0',
       '-vn',
+      '-t',
+      String(limits.audioSeconds),
+      '-ac',
+      '2',
       '-map_metadata',
       '-1',
       '-c:a',
@@ -69,10 +82,9 @@ export async function prepareAudio(input, directory, inputFormat) {
     const bytes = (await stat(path)).size;
     variants.push({ bitrate, path, bytes });
   }
-  const hash = createHash('sha256')
-    .update(await readFile(input))
-    .digest('hex');
-  return { duration, variants, hash };
+  const digest = createHash('sha256');
+  for await (const chunk of createReadStream(input)) digest.update(chunk);
+  return { duration, variants, hash: digest.digest('hex') };
 }
 
 export async function checkAudioTools() {

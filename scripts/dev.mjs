@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 
 const children = [
-  spawn(process.execPath, ['--env-file-if-exists=.env', 'apps/api/index.mjs'], { stdio: 'inherit' }),
+  spawn(process.execPath, ['--env-file-if-exists=.env', 'apps/api/index.ts'], { stdio: 'inherit' }),
   spawn(process.execPath, ['node_modules/vite/bin/vite.js', ...process.argv.slice(2)], { stdio: 'inherit' }),
 ];
 let stopping = false;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPostgresRepository } from '../apps/api/db/postgres.mjs';
-import { readConfig } from '../apps/api/config.mjs';
+import { createPostgresRepository } from '../apps/api/db/postgres.ts';
+import { readConfig } from '../apps/api/config.ts';
 
 const api = { purpose: 'api' };
 const importer = { purpose: 'importer' };

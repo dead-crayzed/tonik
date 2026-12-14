@@ -1,4 +1,4 @@
-import { moods } from '../catalog/query.mjs';
+import { moods } from '../catalog/query.ts';
 import { validateSourceUrl } from './download.mjs';
 
 export function validateManifest(entries) {

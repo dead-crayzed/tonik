@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 
+export type Config = ReturnType<typeof readConfig>;
 export function readConfig(env = process.env, purpose = 'api') {
   const driver = env.DATABASE_DRIVER || 'sqlite';
   if (!['sqlite', 'supabase', 'postgres'].includes(driver))
@@ -24,7 +25,7 @@ export function readConfig(env = process.env, purpose = 'api') {
     try {
       url = new URL(config.databaseUrl);
     } catch {
-      const error = new Error('PostgreSQL connection URL is missing or malformed');
+      const error: Error & { code?: string } = new Error('PostgreSQL connection URL is missing or malformed');
       error.code = config.databaseUrl ? 'TONIK_DATABASE_URL_INVALID' : 'TONIK_DATABASE_URL_MISSING';
       throw error;
     }
@@ -35,7 +36,7 @@ export function readConfig(env = process.env, purpose = 'api') {
       !url.password ||
       url.pathname === '/'
     ) {
-      const error = new Error('Invalid PostgreSQL connection URL');
+      const error: Error & { code?: string } = new Error('Invalid PostgreSQL connection URL');
       error.code = 'TONIK_DATABASE_URL_INVALID';
       throw error;
     }

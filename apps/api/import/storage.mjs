@@ -1,6 +1,6 @@
 import { mkdir, copyFile, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { createSupabaseClient } from '../db/supabase.mjs';
+import { createSupabaseClient } from '../db/supabase.ts';
 
 export function createMediaStorage(config) {
   const request = config.driver === 'supabase' ? createSupabaseClient(config) : null;

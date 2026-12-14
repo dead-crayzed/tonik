@@ -1,30 +1,35 @@
-import { postgresPoolOptions } from './postgres-options.mjs';
-import { escapeLike, toRecord } from '../catalog/query.mjs';
+import type { Pool as PgPool } from 'pg';
+import type { Config } from '../config.ts';
+import type { SourceTrack } from '../catalog/sync.ts';
+import type { ListOptions } from '../catalog/query.ts';
+import { postgresPoolOptions } from './postgres-options.ts';
+import { escapeLike, toRecord } from '../catalog/query.ts';
 
-export async function createPostgresRepository(config, providedPool) {
-  let pool = providedPool;
-  if (!pool) {
+export async function createPostgresRepository(config: Config, providedPool?: PgPool) {
+  let client = providedPool;
+  if (!client) {
     let Pool;
     try {
       ({ Pool } = await import('pg'));
     } catch {
-      const error = new Error('Install the PostgreSQL driver: npm install pg@8');
+      const error: Error & { code?: string } = new Error('Install the PostgreSQL driver: npm install pg@8');
       error.code = 'TONIK_PG_DRIVER_MISSING';
       throw error;
     }
-    pool = new Pool(postgresPoolOptions(config));
+    client = new Pool(postgresPoolOptions(config));
     // Pool errors may contain credentials/connection details. Keep public logs generic.
-    pool.on('error', () => console.error('PostgreSQL: idle connection failed; the pool will reconnect.'));
+    client.on('error', () => console.error('PostgreSQL: idle connection failed; the pool will reconnect.'));
   }
 
+  const pool = client;
   function requireImporter() {
     if (config.purpose !== 'importer') throw new Error('Catalog writes require the importer connection');
   }
 
   return {
-    async list({ query = '', mood = 'Все', ids = null, page = 1, pageSize = 24 }) {
+    async list({ query = '', mood = 'Все', ids = null, page = 1, pageSize = 24 }: ListOptions) {
       const clauses = [];
-      const values = [];
+      const values: (string | string[])[] = [];
       if (query) {
         values.push(`%${escapeLike(query)}%`);
         clauses.push(`search_key LIKE $${values.length} ESCAPE '\\'`);
@@ -54,14 +59,14 @@ export async function createPostgresRepository(config, providedPool) {
         pageSize,
       };
     },
-    async findBySource(provider, sourceId) {
+    async findBySource(provider: string, sourceId: string) {
       const { rows } = await pool.query(
         'SELECT payload FROM public.tracks WHERE source_provider = $1 AND source_id = $2',
         [provider, sourceId],
       );
       return rows[0]?.payload || null;
     },
-    async upsert(track) {
+    async upsert(track: SourceTrack) {
       requireImporter();
       const row = toRecord(track);
       await pool.query(
@@ -71,7 +76,7 @@ export async function createPostgresRepository(config, providedPool) {
         [row.id, row.source_provider, row.source_id, row.search_key, row.mood, JSON.stringify(track)],
       );
     },
-    async recordJob(id, status, message = '') {
+    async recordJob(id: string, status: string, message = '') {
       requireImporter();
       await pool.query(
         `INSERT INTO public.import_jobs(id, status, message) VALUES ($1, $2, $3)
@@ -118,7 +123,9 @@ export async function createPostgresRepository(config, providedPool) {
             result.can_update_jobs ||
             result.read_only !== 'on')
       ) {
-        const error = new Error('PostgreSQL connection role does not match the expected privileges');
+        const error: Error & { code?: string } = new Error(
+          'PostgreSQL connection role does not match the expected privileges',
+        );
         error.code = 'TONIK_PG_ROLE_INVALID';
         throw error;
       }

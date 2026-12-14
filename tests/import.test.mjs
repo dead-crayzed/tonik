@@ -7,8 +7,8 @@ import { validateManifest } from '../apps/api/import/manifest.mjs';
 import { validateSourceUrl, downloadAudio } from '../apps/api/import/download.mjs';
 import { parseCurlHeaders } from '../apps/api/import/curl.mjs';
 import { installTrack } from '../apps/api/import/install.mjs';
-import { prepareAudio, checkAudioTools } from '../apps/api/import/audio.mjs';
-import { createSqliteRepository } from '../apps/api/db/sqlite.mjs';
+import { prepareAudio, checkAudioTools } from '../apps/api/import/audio.ts';
+import { createSqliteRepository } from '../apps/api/db/sqlite.ts';
 import { createMediaStorage } from '../apps/api/import/storage.mjs';
 
 const entries = JSON.parse(await readFile(new URL('../scripts/manifests/starter-tracks.json', import.meta.url), 'utf8'));

@@ -1,5 +1,6 @@
 // Return fixed explanations only: driver messages can embed a URL/password.
-export function connectionDiagnostic(error) {
+export function connectionDiagnostic(input: unknown) {
+  const error = input as { message?: string; code?: string; errors?: NodeJS.ErrnoException[] };
   if (error?.message === 'The server does not support SSL connections') {
     return {
       code: 'POSTGRES_SSL_UNSUPPORTED',
@@ -12,7 +13,7 @@ export function connectionDiagnostic(error) {
   const rawCode = error?.code || nested?.code;
   const code =
     typeof rawCode === 'string' && /^[A-Z0-9_]{2,40}$/.test(rawCode) ? rawCode : 'CONFIG_OR_CONNECTION';
-  const hints = {
+  const hints: Record<string, string> = {
     ECONNREFUSED: 'PostgreSQL недоступен по указанному адресу. Проверь контейнер и опубликованный порт 5432.',
     ENOTFOUND: 'Не найден хост PostgreSQL. Проверь адрес в реквизитах.',
     EAI_AGAIN: 'Не удалось разрешить имя хоста PostgreSQL. Проверь сеть и адрес.',

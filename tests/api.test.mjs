@@ -4,8 +4,8 @@ import { Writable } from 'node:stream';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createHandler } from '../apps/api/app.mjs';
-import { parseRange } from '../apps/api/media.mjs';
+import { createHandler } from '../apps/api/app.ts';
+import { parseRange } from '../apps/api/media.ts';
 
 class ResponseRecorder extends Writable {
   headers = new Map();

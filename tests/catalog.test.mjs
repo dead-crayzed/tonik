@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createSqliteRepository } from '../apps/api/db/sqlite.mjs';
-import { parseCatalogQuery } from '../apps/api/catalog/query.mjs';
-import { createSupabaseRepository } from '../apps/api/db/supabase.mjs';
-import { readConfig } from '../apps/api/config.mjs';
+import { createSqliteRepository } from '../apps/api/db/sqlite.ts';
+import { parseCatalogQuery } from '../apps/api/catalog/query.ts';
+import { createSupabaseRepository } from '../apps/api/db/supabase.ts';
+import { readConfig } from '../apps/api/config.ts';
 
 export function makeTrack(id, overrides = {}) {
   return {

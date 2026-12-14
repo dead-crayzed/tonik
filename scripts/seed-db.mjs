@@ -1,11 +1,11 @@
-import '../apps/api/load-env.mjs';
+import '../apps/api/load-env.ts';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { demoTracks } from '../apps/web/data/demoTracks.ts';
-import { readConfig } from '../apps/api/config.mjs';
-import { createRepository } from '../apps/api/db/index.mjs';
-import { prepareAudio } from '../apps/api/import/audio.mjs';
+import { readConfig } from '../apps/api/config.ts';
+import { createRepository } from '../apps/api/db/index.ts';
+import { prepareAudio } from '../apps/api/import/audio.ts';
 import { createMediaStorage } from '../apps/api/import/storage.mjs';
 
 const config = readConfig(process.env, 'importer');

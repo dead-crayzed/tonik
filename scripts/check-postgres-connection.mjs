@@ -1,7 +1,7 @@
-import '../apps/api/load-env.mjs';
-import { readConfig } from '../apps/api/config.mjs';
-import { createRepository } from '../apps/api/db/index.mjs';
-import { connectionDiagnostic } from '../apps/api/db/connection-diagnostic.mjs';
+import '../apps/api/load-env.ts';
+import { readConfig } from '../apps/api/config.ts';
+import { createRepository } from '../apps/api/db/index.ts';
+import { connectionDiagnostic } from '../apps/api/db/connection-diagnostic.ts';
 
 for (const purpose of ['api', 'importer']) {
   let repository;
