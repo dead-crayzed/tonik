@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { api, message } from './api';
 
 export function useResource<T>(path: string | null, revision: string | number = 0) {
@@ -16,11 +16,12 @@ export function useResource<T>(path: string | null, revision: string | number = 
       });
     return () => controller.abort();
   }, [path, revision, attempt]);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const valid = state?.path === path;
   return {
     data: valid ? state?.data : undefined,
     error: valid ? state?.error : undefined,
     loading: !!path && !valid,
-    retry: () => setAttempt((n) => n + 1),
+    retry,
   };
 }

@@ -52,5 +52,11 @@ function subscribe(update: () => void) {
   return () => window.removeEventListener('hashchange', update);
 }
 export function useRoute() {
-  return parseRoute(useSyncExternalStore(subscribe, () => location.hash));
+  return parseRoute(
+    useSyncExternalStore(
+      subscribe,
+      () => location.hash,
+      () => '',
+    ),
+  );
 }

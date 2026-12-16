@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
           '**/.env.*',
           '**/.git/**',
           '**/.data/**',
+          '**/artifacts/**',
           '**/*.sqlite*',
           '**/*.{crt,pem,key}',
           '**/*.local',

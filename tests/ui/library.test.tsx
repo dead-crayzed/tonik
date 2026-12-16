@@ -5,7 +5,7 @@ import { href, parseRoute } from '../../apps/web/app/router';
 import { catalogUrl, imagePath } from '../../apps/web/shared/api';
 import { Cover } from '../../apps/web/shared/ui';
 import { timeLabel, guestIds, countLabel } from '../../apps/web/shared/storage';
-import { bookmark } from '../../apps/web/features/player/useProgress';
+import { bookmark } from '../../apps/web/features/player/resume';
 import { targetIndex } from '../../apps/web/features/player/queue';
 import { useResource } from '../../apps/web/shared/useResource';
 import Search from '../../apps/web/features/search/Search';

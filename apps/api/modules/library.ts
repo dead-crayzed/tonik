@@ -12,8 +12,9 @@ export async function readLibrary(db: Query, user: string): Promise<Library> {
     WHERE f.user_id=? AND ${visible} ORDER BY f.created DESC,t.id`,
     user,
   );
-  const following = await db.all<{ id: string }>(
-    `SELECT artist_id AS id FROM follows WHERE user_id=? ORDER BY artist_id`,
+  const following = await db.all<Library['following'][number]>(
+    `SELECT a.id,a.name,a.avatar,a.genres FROM follows f JOIN artists a ON f.artist_id=a.id
+    LEFT JOIN users u ON u.id=a.owner_id WHERE f.user_id=? AND COALESCE(u.blocked,0)=0 ORDER BY a.name,a.id`,
     user,
   );
   const lists = await db.all<Omit<Playlist, 'ids'>>(
@@ -26,11 +27,10 @@ export async function readLibrary(db: Query, user: string): Promise<Library> {
     WHERE p.user_id=? AND ${visible} ORDER BY pt.position`,
     user,
   );
-  const playlists = lists.map((list) => ({
-    ...list,
-    ids: entries.filter((e) => e.list === list.id).map((e) => e.id),
-  }));
-  return { favorites: favorites.map((f) => f.id), following: following.map((f) => f.id), playlists };
+  const byList = new Map(lists.map((list) => [list.id, [] as string[]]));
+  for (const entry of entries) byList.get(entry.list)?.push(entry.id);
+  const playlists = lists.map((list) => ({ ...list, ids: byList.get(list.id)! }));
+  return { favorites: favorites.map((f) => f.id), following, playlists };
 }
 
 async function changeFavorites(ctx: Context, user: string, track?: string) {
@@ -206,12 +206,18 @@ export async function library(ctx: Context) {
   else if (cover && method === 'PUT') await uploadImage(ctx, 'playlists', cover[1]!, 'image');
   else if (follow) {
     if (method === 'PUT') {
-      await getArtist(db, follow[1]!);
-      await db.run(
-        'INSERT INTO follows(user_id,artist_id) VALUES(?,?) ON CONFLICT DO NOTHING',
-        user,
-        follow[1]!,
-      );
+      const artistId = follow[1]!;
+      if (artistId === ctx.user?.artistId) fail('Нельзя подписаться на себя.');
+      await db.transaction(async (tx) => {
+        await getArtist(tx, artistId);
+        await tx.run(
+          'INSERT INTO follows(user_id,artist_id) VALUES(?,?) ON CONFLICT DO NOTHING',
+          user,
+          artistId,
+        );
+        if ((await count(tx, 'SELECT COUNT(*) AS n FROM follows WHERE user_id=?', user)) > limits.follows)
+          fail(`Доступно до ${limits.follows} подписок.`, 409);
+      });
     } else if (method === 'DELETE')
       await db.run('DELETE FROM follows WHERE user_id=? AND artist_id=?', user, follow[1]!);
     else methodNotAllowed();

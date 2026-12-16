@@ -12,7 +12,7 @@ import { Cards, Pager, PlayAll } from '../widgets/Collection';
 export default function ArtistPage() {
   const { id, number } = useRoute();
   const { user, library, open, change, notify, revision } = useSession();
-  const following = library.following.includes(id);
+  const following = library.following.some((artist) => artist.id === id);
   const { data, error, retry } = useResource<Artist>('/artists/' + id, revision + ':' + following);
   const tracks = useTracks({ artist: id, page: number, pageSize: 12 }, revision);
   async function toggle() {

@@ -9,6 +9,7 @@ import { countLabel } from '../shared/storage';
 import { Headline, Modal, Problem, Skeleton } from '../shared/ui';
 import { ArtistBlock, Cards, NoTracks, Pager } from '../widgets/Collection';
 import { TrackRow } from '../entities/TrackCard';
+import { usePlayback } from '../features/player/context';
 import Gate from '../features/auth/Gate';
 
 const sections: Partial<Record<Page, [Scope, string, string]>> = {
@@ -16,11 +17,12 @@ const sections: Partial<Record<Page, [Scope, string, string]>> = {
   history: ['history', 'История', 'Недавно слушали'],
   popular: ['popular', 'В эфире', 'По количеству прослушиваний'],
   following: ['following', 'Подписки', 'Мои артисты'],
-  mix: ['mix', 'Твой микс', 'По жанрам из твоей истории · сначала новые треки'],
+  mix: ['mix', 'Твой микс', 'По истории, избранному и подпискам'],
   new: ['new', 'Новые голоса', 'Публикации артистов'],
 };
-export default function CatalogPage() {
+export default function CatalogPage({ initial }: { initial: ReturnType<typeof useTracks> }) {
   const route = useRoute();
+  const { forget } = usePlayback();
   const { user, library, revision, guest, ready, notify, refresh } = useSession();
   const [confirm, setConfirm] = useState(false);
   const [scope, title, eyebrow] = sections[route.page] ?? ['all', 'Каталог', 'Вся музыка'];
@@ -35,12 +37,21 @@ export default function CatalogPage() {
     ids: guestLikes ? guest : undefined,
   };
   const changes =
-    scope === 'favorites' ? library.favorites.length : scope === 'following' ? library.following.length : 0;
-  const { queue, error, retry } = useTracks(filters, revision + ':' + changes, !requiresLogin || !!user);
+    scope === 'mix'
+      ? library.favorites.join(',') + ':' + library.following.length
+      : scope === 'favorites'
+        ? library.favorites.length
+        : scope === 'following'
+          ? library.following.length
+          : 0;
+  const useInitial = scope === 'all' && route.number === 1 && !route.query && route.mood === 'Все';
+  const results = useTracks(filters, revision + ':' + changes, !useInitial && (!requiresLogin || !!user));
+  const { queue, error, retry } = useInitial ? initial : results;
   if (requiresLogin && !user) return <Gate />;
   const toggleHistory = async (id?: string) => {
     try {
       await api('/history' + (id ? '/' + id : ''), 'DELETE');
+      forget(id);
       setConfirm(false);
       refresh();
     } catch (e) {
@@ -54,8 +65,8 @@ export default function CatalogPage() {
       </Headline>
       {scope === 'following' && library.following.length > 0 && (
         <section className="block">
-          {library.following.map((id) => (
-            <ArtistBlock key={id} id={id} />
+          {library.following.map((artist) => (
+            <ArtistBlock key={artist.id} data={artist} />
           ))}
         </section>
       )}
@@ -86,14 +97,20 @@ export default function CatalogPage() {
           Перенести избранное из браузера <ArrowUpRight size={18} />
         </a>
       )}
-      {scope === 'all' && (
-        <div className="tabs compact">
-          <a aria-current="page" href={href('catalog')}>
-            Вся музыка
-          </a>
-          <a href={href('new')}>Новые голоса</a>
-          <a href={href('popular')}>В эфире</a>
-        </div>
+      {['all', 'new', 'popular'].includes(scope) && (
+        <nav className="tabs compact" aria-label="Разделы каталога">
+          {(
+            [
+              ['catalog', 'Вся музыка'],
+              ['new', 'Новые голоса'],
+              ['popular', 'В эфире'],
+            ] as const
+          ).map(([page, label]) => (
+            <a key={page} aria-current={route.page === page ? 'page' : undefined} href={href(page)}>
+              {label}
+            </a>
+          ))}
+        </nav>
       )}
       <nav className="filters" aria-label="Настроение">
         {moods.map((mood) => (

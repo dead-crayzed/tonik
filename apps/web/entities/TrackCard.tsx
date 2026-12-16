@@ -7,6 +7,12 @@ import { Cover } from '../shared/ui';
 import LikeButton from './LikeButton';
 import { usePlayback, type Queue } from '../features/player/context';
 
+const dateLabel = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 type Props = { track: Track; queue: Queue; index: number };
 function useTrackActions({ track, queue }: Props) {
   const { play, track: current, playing } = usePlayback();
@@ -92,6 +98,12 @@ export function TrackRow(props: Props & { move?: (delta: number) => void; remove
       <div className="truncate">
         <strong title={track.title}>{track.title}</strong>
         {artist}
+        {track.playedAt && (
+          <time dateTime={new Date(track.playedAt).toISOString()}>
+            {dateLabel.format(track.playedAt)}
+            {track.resume ? ' · с ' + timeLabel(track.resume) : ''}
+          </time>
+        )}
       </div>
       <span className="mono row-time">{timeLabel(track.duration)}</span>
       <LikeButton id={track.id} title={track.title} />

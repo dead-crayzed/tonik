@@ -1,5 +1,6 @@
 import { limits } from '../../../packages/contracts/index.ts';
 export function stored(key: string): unknown {
+  if (typeof window === 'undefined') return null;
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null');
   } catch {

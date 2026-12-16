@@ -11,7 +11,7 @@ import { createHandler } from '../apps/api/app.ts';
 
 // One disposable SQLite environment for the classroom demo and browser tests.
 // In particular never read an application's APP_DATABASE_URL or migrate its v1 studio.
-export async function sandbox(port, prepare) {
+export async function sandbox(port, prepare, host = '127.0.0.1') {
   await access('dist/index.html').catch(() => {
     throw new Error('Сначала выполни npm run build.');
   });
@@ -44,7 +44,7 @@ export async function sandbox(port, prepare) {
         sessionName: 'tonik_sandbox',
       }),
     );
-    server.listen(port, '127.0.0.1');
+    server.listen(port, host);
     await once(server, 'listening');
     const closed = once(server, 'close');
     process.once('SIGINT', shutdown);

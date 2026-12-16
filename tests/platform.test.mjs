@@ -150,6 +150,8 @@ test('library, search, profile, visibility, moderation and safe file replacement
   await guest(profile.avatar.slice(5));
   await reader('follows/' + owner.id, 'PUT');
   assert.equal((await guest('artists/' + owner.id)).followers, 1);
+  await artist('follows/' + owner.id, 'PUT', {}, 400);
+  assert.equal((await reader('library')).following[0].avatar, profile.avatar);
   const draft = await artist('releases', 'POST', { title: 'Ветер' }, 201);
   const path = 'releases/' + draft.id;
   const wav = await readFile('public/audio/bloom.wav');
@@ -163,8 +165,11 @@ test('library, search, profile, visibility, moderation and safe file replacement
   assert.equal((await guest('tracks?query=СЕВЕР')).items[0].author, 'Север');
   assert.equal((await guest('tracks?artist=' + owner.id)).total, 1);
   assert.equal((await reader('tracks?scope=following')).items[0].id, draft.id);
+  assert.equal((await reader('tracks?scope=mix')).items[0].id, draft.id);
   await reader('history/' + draft.id, 'PUT', { play: true, progress: 6 });
   await reader('favorites/' + draft.id, 'PUT');
+  assert.notEqual((await reader('tracks?scope=mix')).items[0].id, draft.id);
+  assert.equal((await reader('tracks?scope=mix&query=СЕВЕР')).items[0].id, draft.id);
   const stats = await artist('releases');
   assert.equal(stats.items[0].plays, 1);
   assert.equal(stats.items[0].listeners, 1);
@@ -182,6 +187,7 @@ test('library, search, profile, visibility, moderation and safe file replacement
   assert.equal((await artist('releases')).items[0].status, 'draft');
   await moderate('block', owner.id);
   assert.equal((await artist('session')).user, null);
+  assert.deepEqual((await reader('library')).following, []);
   await moderate('unblock', owner.id);
   assert.ok((await admin('admin')).logs.length >= 4);
   await reader('history', 'DELETE');

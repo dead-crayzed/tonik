@@ -4,6 +4,7 @@ export const limits = {
   audioSeconds: 900,
   releases: 50,
   favorites: 1000,
+  follows: 300,
   guestFavorites: 100,
   playlistTracks: 300,
   playlists: 50,
@@ -71,7 +72,8 @@ export type Release = Track & {
   saves: number;
 };
 export type Playlist = { id: string; title: string; image: string; ids: string[] };
-export type Library = { favorites: string[]; following: string[]; playlists: Playlist[] };
+export type FollowedArtist = Pick<Artist, 'id' | 'name' | 'avatar' | 'genres'>;
+export type Library = { favorites: string[]; following: FollowedArtist[]; playlists: Playlist[] };
 export type CatalogPage = {
   items: Track[];
   total: number;

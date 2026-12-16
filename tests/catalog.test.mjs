@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { openDatabase } from '../apps/api/db/application.ts';
+import { catalogRefresh } from '../apps/api/catalog/sync.ts';
 import { createSqliteRepository } from '../apps/api/db/sqlite.ts';
 import { parseCatalogQuery } from '../apps/api/catalog/query.ts';
 import { createSupabaseRepository } from '../apps/api/db/supabase.ts';
@@ -125,4 +127,57 @@ test('Supabase adapter uses bounded server-side filters and secret headers', asy
     failing.health(),
     (error) => !error.message.includes('private') && !error.message.includes(config.secretKey),
   );
+});
+
+test('catalogue refresh skips unchanged SQLite data, detects external writes and retries partial imports', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'tonik-refresh-'));
+  const db = await openDatabase(join(dir, 'app.sqlite'));
+  const source = createSqliteRepository(join(dir, 'source.sqlite'));
+  const other = createSqliteRepository(join(dir, 'source.sqlite'));
+  t.after(async () => {
+    await Promise.all([other.close(), source.close(), db.close()]);
+    await rm(dir, { recursive: true, force: true });
+  });
+  let calls = 0;
+  let fail = false;
+  const refresh = catalogRefresh(db, {
+    ...source,
+    list: async (q) => {
+      calls++;
+      const result = await source.list(q);
+      if (fail) result.items = [];
+      return result;
+    },
+  });
+  await source.upsert(makeTrack('one'));
+  await refresh();
+  await refresh();
+  assert.equal(calls, 1);
+  await other.upsert(makeTrack('two'));
+  await refresh();
+  assert.equal(calls, 2);
+  await source.upsert(makeTrack('one', { title: 'Версия два' }));
+  fail = true;
+  await assert.rejects(refresh, /Incomplete/);
+  assert.equal((await db.get("SELECT title FROM tracks WHERE id='one'")).title, 'Track one');
+  fail = false;
+  await refresh();
+  assert.equal((await db.get("SELECT title FROM tracks WHERE id='one'")).title, 'Версия два');
+  assert.equal(calls, 4);
+});
+
+test('explicit PostgreSQL API and importer configurations stay strict outside dev', () => {
+  for (const purpose of ['api', 'importer']) {
+    assert.throws(() => readConfig({ DATABASE_DRIVER: 'postgres' }, purpose), {
+      code: 'TONIK_DATABASE_URL_MISSING',
+    });
+    assert.throws(
+      () =>
+        readConfig(
+          { DATABASE_DRIVER: 'postgres', DATABASE_URL: 'invalid', IMPORT_DATABASE_URL: 'invalid' },
+          purpose,
+        ),
+      { code: 'TONIK_DATABASE_URL_INVALID' },
+    );
+  }
 });

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Track, CatalogPage } from '../../../../packages/contracts/index.ts';
+import type { Track } from '../../../../packages/contracts/index.ts';
 import { useSession } from '../../app/context';
-import { api, catalogUrl, message } from '../../shared/api';
+import { message } from '../../shared/api';
 import { save, stored } from '../../shared/storage';
 import { ClockContext, createClock, PlaybackContext, type Queue } from './context';
-import { bookmark, useProgress } from './useProgress';
+import { useProgress } from './useProgress';
+import { restore } from './resume';
 import { single, queuePage, targetIndex } from './queue';
 
 const empty: Queue = { items: [], page: 1, pageSize: 1, total: 0 };
@@ -12,7 +13,7 @@ type Selection = { track: Track; queue: Queue; preview: boolean };
 export default function PlaybackProvider({ children, initial }: { children: ReactNode; initial?: Queue }) {
   const { user, notify } = useSession();
   const key = 'tonik-last-' + (user?.id ?? 'guest');
-  const { begin, flush, tick, reset } = useProgress(key, !!user);
+  const { begin, flush, tick, reset, forget } = useProgress(key, !!user);
   const [selected, setSelected] = useState<Selection | null>(null);
   const [playing, setPlaying] = useState(false);
   const [quality, changeQuality] = useState(() => (stored('tonik-quality') === 128 ? 128 : 192));
@@ -38,18 +39,16 @@ export default function PlaybackProvider({ children, initial }: { children: Reac
   const src = track?.variants.find((v) => v.bitrate === quality)?.url || track?.audio || undefined;
 
   useEffect(() => {
-    const saved = bookmark(key);
-    if (!saved && !user) return;
+    if (action.current) return;
     const controller = new AbortController();
-    const filters = saved ? { ids: [saved.id] } : { scope: 'history' as const, pageSize: 1 };
-    api<CatalogPage>(catalogUrl(filters), 'GET', undefined, controller.signal)
-      .then((page) => {
-        const item = page.items[0];
-        if (!item || controller.signal.aborted || action.current) return;
-        const position = Math.min(saved?.time ?? item.resume ?? 0, item.duration);
+    restore(key, !!user, controller.signal)
+      .then((found) => {
+        if (!found || controller.signal.aborted || action.current) return;
+        const { track: item, queue: source, time } = found;
+        const position = time < item.duration - 0.5 ? time : 0;
         resume.current = position;
-        begin(item, false, position);
-        setSelected({ track: item, queue: single(item), preview: false });
+        begin(item, false, position, source);
+        setSelected({ track: item, queue: source, preview: false });
         clock.set(position);
         if (
           audio.current?.readyState &&
@@ -89,7 +88,7 @@ export default function PlaybackProvider({ children, initial }: { children: Reac
   function select(next: Track, list: Queue, preview = false) {
     action.current++;
     const position = next.resume && next.resume < next.duration - 0.5 ? next.resume : 0;
-    begin(next, preview, position);
+    begin(next, preview, position, list);
     resume.current = position;
     if (track?.id === next.id && audio.current?.readyState) {
       audio.current.currentTime = position;
@@ -110,7 +109,7 @@ export default function PlaybackProvider({ children, initial }: { children: Reac
     }
     if (playing) flush();
     if (!playing && audio.current?.error) audio.current.load();
-    if (!playing && audio.current?.ended) begin(track, selected.preview, 0);
+    if (!playing && audio.current?.ended) begin(track, selected.preview, 0, queue);
     setPlaying(!playing);
     setError('');
   }
@@ -144,7 +143,18 @@ export default function PlaybackProvider({ children, initial }: { children: Reac
   }
   function seek(seconds: number) {
     const player = audio.current;
-    if (!player || !Number.isFinite(player.duration)) return;
+    if (!player || !track) return;
+    if (!selected) {
+      action.current++;
+      begin(track, false, seconds, queue);
+      setSelected({ track, queue, preview: false });
+    }
+    if (!Number.isFinite(player.duration)) {
+      resume.current = seconds;
+      clock.set(seconds);
+      player.load();
+      return;
+    }
     player.currentTime = Math.min(player.duration, Math.max(0, seconds));
     clock.set(player.currentTime);
     tick(player);
@@ -152,7 +162,8 @@ export default function PlaybackProvider({ children, initial }: { children: Reac
   }
   function setQuality(value: number) {
     const next = track?.variants.find((v) => v.bitrate === value)?.url;
-    if (next && src !== next) resume.current = audio.current?.currentTime ?? clock.read();
+    if (selected && next && src !== next)
+      resume.current = resume.current ?? audio.current?.currentTime ?? clock.read();
     action.current++;
     changeQuality(value);
   }
@@ -160,6 +171,7 @@ export default function PlaybackProvider({ children, initial }: { children: Reac
     action.current++;
     setPlaying(false);
     setSelected(null);
+    setDuration(0);
     clock.set(0);
     setError('');
     resume.current = null;
@@ -184,6 +196,7 @@ export default function PlaybackProvider({ children, initial }: { children: Reac
         setVolume,
         setQuality,
         stop,
+        forget,
         toggleShuffle: () => setShuffle((s) => !s),
         toggleRepeat: () => setRepeat((s) => !s),
       }}
@@ -192,7 +205,7 @@ export default function PlaybackProvider({ children, initial }: { children: Reac
         ref={audio}
         src={src}
         loop={repeat}
-        preload="metadata"
+        preload={selected ? 'metadata' : 'none'}
         onLoadedMetadata={(e) => {
           const el = e.currentTarget;
           setDuration(el.duration);
@@ -201,6 +214,7 @@ export default function PlaybackProvider({ children, initial }: { children: Reac
           clock.set(el.currentTime);
         }}
         onTimeUpdate={(e) => {
+          if (resume.current !== null) return;
           clock.set(e.currentTarget.currentTime);
           tick(e.currentTarget);
         }}

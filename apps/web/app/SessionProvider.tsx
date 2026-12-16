@@ -24,7 +24,34 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setToast(''), 3800);
   }, []);
-  const refresh = useCallback(() => setRevision((n) => n + 1), []);
+  const pending = useRef(Promise.resolve());
+  const change = useCallback(function change(path: string, method: string, data?: unknown) {
+    const key = version.current;
+    const task = pending.current.then(async () => {
+      if (key !== version.current) throw new Error('Account changed');
+      const next =
+        data instanceof File ? await upload<Library>(path, data) : await api<Library>(path, method, data);
+      if (key === version.current) {
+        setLibrary(next);
+        if (method !== 'GET') save('tonik-library-event', Date.now());
+        setError('');
+      }
+      return next;
+    });
+    pending.current = task.then(
+      () => {},
+      () => {},
+    );
+    return task;
+  }, []);
+  const syncLibrary = useCallback(() => {
+    if (!user) return;
+    void change('/library', 'GET').catch((e) => notify(message(e)));
+  }, [user, change, notify]);
+  const refresh = useCallback(() => {
+    setRevision((n) => n + 1);
+    syncLibrary();
+  }, [syncLibrary]);
   const login = useCallback(async (account: User | null) => {
     const key = ++version.current;
     setUser(account);
@@ -60,18 +87,23 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
     };
     function sessionChanged(event: StorageEvent) {
       if (event.key === 'tonik-account-event') void reloadUser();
+      if (event.key === 'tonik-library-event') syncLibrary();
       if (event.key === 'tonik-favorites') setGuest(guestIds());
     }
     window.addEventListener('storage', sessionChanged);
     window.addEventListener('tonik:expired', expired);
+    return () => {
+      window.removeEventListener('storage', sessionChanged);
+      window.removeEventListener('tonik:expired', expired);
+    };
+  }, [login, notify, reloadUser, syncLibrary]);
+  useEffect(() => {
     const start = window.setTimeout(() => void reloadUser(), 0);
     return () => {
       window.clearTimeout(start);
       window.clearTimeout(timer.current);
-      window.removeEventListener('storage', sessionChanged);
-      window.removeEventListener('tonik:expired', expired);
     };
-  }, [login, notify, reloadUser]);
+  }, [reloadUser]);
   async function logout() {
     try {
       await api('/logout', 'POST');
@@ -82,25 +114,6 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       notify(message(e));
     }
-  }
-  const pending = useRef(Promise.resolve());
-  function change(path: string, method: string, data?: unknown) {
-    const key = version.current;
-    const task = pending.current.then(async () => {
-      if (key !== version.current) throw new Error('Account changed');
-      const next =
-        data instanceof File ? await upload<Library>(path, data) : await api<Library>(path, method, data);
-      if (key === version.current) {
-        setLibrary(next);
-        setError('');
-      }
-      return next;
-    });
-    pending.current = task.then(
-      () => {},
-      () => {},
-    );
-    return task;
   }
   function like(id: string) {
     if (user) {
@@ -134,7 +147,7 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         ready,
-        library: user ? library : { ...empty, favorites: guest },
+        library: user ? library : { ...empty, favorites: ready ? guest : [] },
         guest,
         libraryError,
         revision,

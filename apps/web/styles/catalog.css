@@ -512,6 +512,17 @@
   padding: 11px 0;
   border-bottom: 1px solid var(--line);
 }
+.track-row time {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.followed-artist .btn {
+  flex: none;
+  white-space: nowrap;
+}
 .track-row > .cover,
 .row-art,
 .queue-entry .cover {

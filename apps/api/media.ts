@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { realpath, stat } from 'node:fs/promises';
+import { realpath, lstat, stat } from 'node:fs/promises';
 import { resolve, relative, extname } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { RequestError } from './catalog/query.ts';
@@ -61,7 +61,7 @@ export async function serveFile(
   try {
     actual = await realpath(path);
     const actualRoot = await realpath(root);
-    if (relative(actualRoot, actual).startsWith('..')) throw new RequestError('Not found', 404);
+    if (actual !== resolve(actualRoot, rel)) throw new RequestError('Not found', 404);
     info = await stat(actual);
   } catch (error) {
     if (['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? ''))
@@ -84,7 +84,7 @@ export async function serveFile(
     ] as const) {
       if (!accepted.includes(codec)) continue;
       try {
-        const compressed = await stat(actual + suffix);
+        const compressed = await lstat(actual + suffix);
         if (!compressed.isFile() || compressed.mtimeMs < info.mtimeMs) continue;
         actual += suffix;
         info = compressed;

@@ -225,6 +225,10 @@
   .track-row {
     gap: 5px;
   }
+  .followed-artist .btn {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
   .track-row .icon {
     width: 34px;
   }

@@ -10,7 +10,12 @@ export function createSqliteRepository(path: string) {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
   db.exec(readFileSync(new URL('../../../database/sqlite.sql', import.meta.url), 'utf8'));
+  const readVersion = db.prepare('PRAGMA data_version');
+  const readChanges = db.prepare('SELECT total_changes() AS total');
   return {
+    version() {
+      return String(readVersion.get()!.data_version) + ':' + String(readChanges.get()!.total);
+    },
     async list({ query = '', mood = 'Все', ids = null, page = 1, pageSize = 24 }: ListOptions) {
       const clauses = [];
       const values: string[] = [];

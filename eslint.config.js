@@ -13,6 +13,10 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
+    files:['scripts/measure.mjs'],
+    languageOptions: { globals: { ...globals.node,...globals.browser } },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: { globals: globals.node },

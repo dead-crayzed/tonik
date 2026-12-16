@@ -5,15 +5,28 @@ import { keyFor, setVariants } from './tracks.ts';
 
 export type SourceTrack = Omit<Track, 'artistId' | 'plays' | 'story'>;
 type Source = {
+  version?(): string;
   list(options: { page: number; pageSize: number }): Promise<{ items: SourceTrack[]; total: number }>;
 };
 function digest(content: string) {
   return createHash('sha256').update(content).digest('hex');
 }
 
+// Polling an unchanged SQLite source should never scan or hash the catalogue.
+export function catalogRefresh(db: Database, source: Source) {
+  let indexed: string | undefined;
+  return async () => {
+    const revision = source.version?.();
+    if (revision !== undefined && revision === indexed) return;
+    await syncCatalog(db, source);
+    indexed = revision;
+  };
+}
+
 // The importer retains its restricted database roles. Materialize metadata only,
 // so filters and pagination can use one indexed query across all sources.
 export async function syncCatalog(db: Database, source: Source) {
+  const revision = source.version?.();
   const current = await db.all<{ id: string; fingerprint: string; present: number }>(
     'SELECT id,fingerprint,present FROM tracks WHERE imported=1',
   );
@@ -37,6 +50,7 @@ export async function syncCatalog(db: Database, source: Source) {
     if (!items.length || ids.size > total)
       throw new Error('Incomplete catalogue. Keeping the previous index.');
   }
+  if (source.version?.() !== revision) throw new Error('Catalogue changed during import. Retry.');
   const gone = current.filter((item) => item.present && !ids.has(item.id));
   if (!changed.length && !gone.length) return;
   await db.transaction(async (tx) => {

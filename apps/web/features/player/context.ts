@@ -19,6 +19,7 @@ export type Playback = {
   toggleShuffle: () => void;
   toggleRepeat: () => void;
   stop: () => void;
+  forget: (id?: string) => void;
 };
 // Subscribe only the visible timelines. Audio ticks should never redraw every track card.
 export function createClock() {

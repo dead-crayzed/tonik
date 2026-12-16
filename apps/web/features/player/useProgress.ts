@@ -1,31 +1,30 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { Track } from '../../../../packages/contracts/index.ts';
-import { save, stored } from '../../shared/storage';
+import type { Track, Filters } from '../../../../packages/contracts/index.ts';
+import { save } from '../../shared/storage';
 import { api } from '../../shared/api';
-
-export function bookmark(key: string) {
-  const value = stored(key);
-  if (
-    !value ||
-    typeof value !== 'object' ||
-    !('id' in value) ||
-    typeof value.id !== 'string' ||
-    !/^[a-z0-9-]{1,100}$/.test(value.id)
-  )
-    return null;
-  const time = 'position' in value ? Number(value.position) : 0;
-  return { id: value.id, time: Number.isFinite(time) && time > 0 ? time : 0 };
-}
+import { bookmark } from './resume';
+import type { Queue } from './context';
 
 export function useProgress(key: string, loggedIn: boolean) {
-  const state = useRef({ id: '', seconds: 0, last: 0, reported: false, updated: 0 });
+  const state = useRef({
+    id: '',
+    seconds: 0,
+    last: 0,
+    reported: false,
+    updated: 0,
+    filters: undefined as Filters | undefined,
+  });
   const flush = useCallback(
     (start = false) => {
       const s = state.current;
       if (!s.id) return;
-      save(key, { id: s.id, position: s.last });
+      save(key, { id: s.id, position: s.last, filters: s.filters });
       if (loggedIn && s.reported)
-        void api('/history/' + s.id, 'PUT', { progress: s.last, play: start }).catch(() => {});
+        void api('/history/' + s.id, 'PUT', { progress: s.last, play: start })
+          .then(() => {
+            if (start) window.dispatchEvent(new Event('tonik:listened'));
+          })
+          .catch(() => {});
       s.updated = Date.now();
     },
     [key, loggedIn],
@@ -36,12 +35,17 @@ export function useProgress(key: string, loggedIn: boolean) {
     return () => window.removeEventListener('pagehide', hide);
   }, [flush]);
   const begin = useCallback(
-    (track: Track, privatePreview: boolean, time: number) => {
+    (track: Track, privatePreview: boolean, time: number, queue: Queue) => {
       flush();
       state.current = {
         id: privatePreview ? '' : track.id,
         seconds: 0,
         last: time,
+        // Never persist search terms or copies of the favorites list.
+        filters:
+          queue.filters && !queue.filters.ids && !queue.filters.query
+            ? { ...queue.filters, page: queue.page, pageSize: queue.pageSize }
+            : undefined,
         reported: false,
         updated: 0,
       };
@@ -66,6 +70,10 @@ export function useProgress(key: string, loggedIn: boolean) {
     begin,
     tick,
     flush,
+    forget: (id?: string) => {
+      if (!id || bookmark(key)?.id === id) save(key, null);
+      if (!id || state.current.id === id) state.current.id = '';
+    },
     reset: () => {
       state.current.id = '';
     },

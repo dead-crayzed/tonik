@@ -1,3 +1,4 @@
+import { useState, useRef, useEffect } from 'react';
 import { useTracks } from '../shared/useTracks';
 import { ArrowUpRight, Orbit, Sun, Headphones, Zap } from 'lucide-react';
 import { useSession } from '../app/context';
@@ -11,6 +12,34 @@ const moods = [
   ['Зарядиться', Zap, 'energy'],
   ['Помечтать', Orbit, 'dream'],
 ] as const;
+function Recommendations() {
+  const { user, ready } = useSession();
+  const anchor = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setShow(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(anchor.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={anchor} className="recommendations">
+      {ready && show && (
+        <Collection
+          title={user ? 'Рекомендации для тебя' : 'Рекомендуем послушать'}
+          page={user ? 'mix' : 'popular'}
+          filters={{ scope: user ? 'mix' : 'popular', pageSize: 12 }}
+          rows
+        />
+      )}
+    </div>
+  );
+}
+
 export default function HomePage({ result }: { result: ReturnType<typeof useTracks> }) {
   const { user } = useSession();
   const { queue, error, retry } = result;
@@ -56,6 +85,7 @@ export default function HomePage({ result }: { result: ReturnType<typeof useTrac
           ))}
         </div>
       </section>
+      <Recommendations />
       {releases && (
         <Collection title="Новые голоса" page="new" filters={{ scope: 'new', pageSize: 12 }} rows />
       )}

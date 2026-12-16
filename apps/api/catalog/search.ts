@@ -70,13 +70,21 @@ export async function search(ctx: Context): Promise<CatalogPage> {
     }
     case 'mix': {
       const user = authorize(ctx).id;
-      // Weight genres by actual listens and prefer tracks not yet heard.
-      from += ` LEFT JOIN (SELECT x.genre, SUM(l.plays) AS affinity FROM tracks x JOIN listen_history l
-        ON l.track_id=x.id WHERE l.user_id=? GROUP BY x.genre) taste ON taste.genre=t.genre
-        LEFT JOIN listen_history seen ON seen.track_id=t.id AND seen.user_id=?`;
-      args.unshift(user, user);
-      order =
-        'CASE WHEN seen.track_id IS NULL THEN 0 ELSE 1 END, COALESCE(taste.affinity,0) DESC,plays DESC,t.id';
+      // Prefer unheard music. Two points for a saved track, three for a followed artist.
+      from += ` LEFT JOIN (
+        SELECT x.genre, SUM(COALESCE(h.plays,0) + CASE WHEN fav.track_id IS NULL THEN 0 ELSE 2 END) AS affinity
+        FROM tracks x
+        LEFT JOIN listen_history h ON h.track_id=x.id AND h.user_id=?
+        LEFT JOIN favorites fav ON fav.track_id=x.id AND fav.user_id=?
+        WHERE (h.track_id IS NOT NULL OR fav.track_id IS NOT NULL) AND x.state='published' AND x.present=1
+        GROUP BY x.genre
+      ) taste ON taste.genre=t.genre
+      LEFT JOIN follows sub ON sub.artist_id=t.artist_id AND sub.user_id=?
+      LEFT JOIN listen_history seen ON seen.track_id=t.id AND seen.user_id=?`;
+      args.unshift(user, user, user, user);
+      order = `CASE WHEN seen.track_id IS NULL THEN 0 ELSE 1 END,
+        (COALESCE(taste.affinity,0)+CASE WHEN sub.artist_id IS NULL THEN 0 ELSE 3 END) DESC,
+        plays DESC,t.created DESC,t.id`;
       break;
     }
     default:

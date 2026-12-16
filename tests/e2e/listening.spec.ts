@@ -12,6 +12,11 @@ test('first screen, search, moods, guest likes and browser navigation', async ({
   await expect(page.locator('.player img')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Войти', exact: true })).toBeEnabled();
   expect(calls).toHaveLength(1);
+  expect(
+    await page.evaluate(() =>
+      performance.getEntriesByType('resource').filter((r) => r.name.includes('.mp3')),
+    ),
+  ).toEqual([]);
   await expect(page.locator('.sleeve img').first()).toHaveJSProperty('complete', true);
   expect(
     await page
@@ -73,6 +78,8 @@ test('play, seek, change bitrate, preserve progress, cross a queue page and reco
   await expect(bar.getByLabel('Громкость')).toHaveValue('0');
   await expect(bar.getByLabel('Качество аудио')).toHaveValue('128');
   await expect.poll(position).toBeGreaterThan(0.2);
+  await bar.getByLabel('Следующий трек').click();
+  await expect(bar).toContainText('Линия света');
 });
 test('mobile compact and expanded player, artwork fallback', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -115,4 +122,14 @@ test('main pages have usable landmarks, labels and no horizontal scroll', async 
       }
     }
   }
+});
+
+test('guest recommendations lead to playable popular tracks', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.recommendations').scrollIntoViewIfNeeded();
+  const block = page.locator('.recommendations');
+  await expect(block.getByText('Рекомендуем послушать')).toBeVisible();
+  await expect(block.locator('.track-row')).toHaveCount(4);
+  await block.getByRole('link', { name: 'Все треки' }).click();
+  await expect(page).toHaveURL(/#\/popular/);
 });

@@ -6,7 +6,7 @@ import { createRepository } from './db/index.ts';
 import { connectionDiagnostic } from './db/connection-diagnostic.ts';
 import { openDatabase } from './db/application.ts';
 import { migrateLegacy } from './db/migrate.ts';
-import { syncCatalog } from './catalog/sync.ts';
+import { catalogRefresh } from './catalog/sync.ts';
 import { createHandler } from './app.ts';
 
 const env = process.env;
@@ -22,11 +22,12 @@ if (databasePath === legacyPath || databasePath === config.databasePath)
   throw new Error('Для APP_DATABASE_PATH нужен отдельный файл.');
 const repository = await createRepository(config);
 const database = await openDatabase(databasePath, env.APP_DATABASE_URL);
+const sync = catalogRefresh(database, repository);
 try {
   await repository.health();
   if (env.SKIP_LEGACY_MIGRATION !== 'true')
     await migrateLegacy(database, { legacyPath, legacyMedia, appMedia });
-  await syncCatalog(database, repository);
+  await sync();
 } catch (error) {
   await Promise.all([repository.close(), database.close()]);
   const { code, hint } = connectionDiagnostic(error);
@@ -51,7 +52,7 @@ let refreshing: Promise<void> | undefined;
 const interval = setInterval(
   () => {
     if (refreshing) return;
-    refreshing = syncCatalog(database, repository)
+    refreshing = sync()
       .catch(() => console.error('Синхронизация каталога отложена. Сохранён предыдущий индекс.'))
       .finally(() => {
         refreshing = undefined;
@@ -69,7 +70,10 @@ server.on('error', async (error) => {
   console.error(`API не запущен (${(error as NodeJS.ErrnoException).code ?? 'unknown'}).`);
   process.exitCode = 1;
 });
-server.listen(config.port, config.host, () => console.log(`tonik v2: http://${config.host}:${config.port}`));
+server.listen(config.port, config.host, () => {
+  console.log(`tonik v2: http://${config.host}:${config.port} · каталог ${config.driver}`);
+  process.send?.('ready');
+});
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.once(signal, () => {
     server.close(async () => {

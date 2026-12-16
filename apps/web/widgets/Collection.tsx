@@ -1,11 +1,11 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { href, useRoute, type Page } from '../app/router';
 import { TrackCard, TrackRow } from '../entities/TrackCard';
-import { Cover, Empty, Problem, Skeleton } from '../shared/ui';
+import { Cover, Empty, Problem } from '../shared/ui';
 import { usePlayback, type Queue } from '../features/player/context';
 import { useSession } from '../app/context';
-import type { Filters } from '../../../packages/contracts/index.ts';
-import { useResource } from '../shared/useResource';
+import type { Filters, FollowedArtist } from '../../../packages/contracts/index.ts';
+import { message } from '../shared/api';
 import { useTracks } from '../shared/useTracks';
 export function SectionLink({ title, page }: { title: string; page: Page }) {
   return (
@@ -71,8 +71,12 @@ export function Collection({
   page: Page;
   rows?: boolean;
 }) {
-  const { revision } = useSession();
-  const { queue, error, retry } = useTracks(filters, revision);
+  const { revision, library } = useSession();
+  const version =
+    filters.scope === 'mix'
+      ? [revision, library.favorites.join(','), library.following.length].join(':')
+      : revision;
+  const { queue, error, retry } = useTracks(filters, version);
   if (error) return <Problem error={error} retry={retry} />;
   if (!queue || !queue.total) return null;
   return (
@@ -88,16 +92,11 @@ export function Collection({
     </section>
   );
 }
-export function ArtistBlock({ id }: { id: string }) {
-  const { library, change, notify } = useSession();
-  const { data, error, retry } = useResource<import('../../../packages/contracts/index.ts').Artist>(
-    '/artists/' + id,
-  );
-  if (error) return <Problem error={error} retry={retry} />;
-  if (!data) return <Skeleton />;
-  const active = library.following.includes(id);
+export function ArtistBlock({ data }: { data: FollowedArtist }) {
+  const { change, notify } = useSession();
+  const { id } = data;
   return (
-    <div className="track-row">
+    <div className="track-row followed-artist">
       <Cover src={data.avatar} size={96} />
       <a className="truncate" href={href('artist', { id })}>
         <strong>{data.name}</strong>
@@ -105,13 +104,9 @@ export function ArtistBlock({ id }: { id: string }) {
       </a>
       <button
         className="btn"
-        onClick={() =>
-          void change('/follows/' + id, active ? 'DELETE' : 'PUT').catch(() =>
-            notify('Не удалось обновить подписку.'),
-          )
-        }
+        onClick={() => void change('/follows/' + id, 'DELETE').catch((e) => notify(message(e)))}
       >
-        {active ? 'Отписаться' : 'Подписаться'}
+        Отписаться
       </button>
     </div>
   );

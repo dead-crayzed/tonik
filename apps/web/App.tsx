@@ -59,7 +59,7 @@ function Shell() {
       case 'studio':
         return null;
       default:
-        return <CatalogPage />;
+        return <CatalogPage initial={initial} />;
     }
   }
   return (
