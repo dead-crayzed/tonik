@@ -16,7 +16,9 @@ COPY package.json ./
 COPY apps/api ./apps/api
 COPY packages ./packages
 COPY database ./database
-COPY scripts ./scripts
+COPY catalog ./catalog
+COPY scripts/catalog/seed-db.mjs ./scripts/catalog/
+COPY scripts/admin.ts scripts/demo.mjs scripts/sandbox.mjs ./scripts/
 COPY public ./public
 USER node
 EXPOSE 3030

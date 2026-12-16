@@ -9,7 +9,7 @@
 **Обычным пользователем, без sudo**, из корня проекта:
 
 ```bash
-python3 scripts/connect-postgres.py
+python3 scripts/postgres/connect-postgres.py
 ```
 
 Альтернатива: `npm run db:connect`.
@@ -63,7 +63,7 @@ npm run tracks:import
 - `apps/api/config.mjs` понимает `DATABASE_DRIVER=postgres` и выбирает URL в зависимости от назначения соединения.
 - `apps/api/db/postgres.mjs` реализует тот же интерфейс repository, который используют API и импортёр.
 - `apps/api/index.mjs` проверяет доступность каталога и права до открытия HTTP-порта.
-- `scripts/seed-db.mjs` и `scripts/import-tracks.mjs` запрашивают именно подключение импортёра.
+- `scripts/catalog/seed-db.mjs` и `scripts/catalog/import-tracks.mjs` запрашивают именно подключение импортёра.
 
 Для API создаётся пул до 8 соединений, для импортёра — до 1. Настройки ниже лимитов ролей из первого шага (10 и 2). Это лимиты **одного процесса**: перед запуском нескольких экземпляров нужно согласовать общий размер пулов с настройками PostgreSQL.
 

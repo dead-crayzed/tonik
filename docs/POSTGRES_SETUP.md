@@ -2,7 +2,7 @@
 
 > Материал предыдущего этапа. Для Tonik v2 см. [запуск](../README.md) и [архитектуру](architecture/ARCHITECTURE.md).
 
-Скрипт: `scripts/setup-postgres.py`. Нужны Python 3.9+ и работающий PostgreSQL 15+. Для обычного запуска нужен клиент `psql` 15+ на хосте; в Docker-режиме используется клиент из уже запущенного контейнера. Библиотеки pip и npm-драйвер БД на этом шаге не нужны.
+Скрипт: `scripts/postgres/setup-postgres.py`. Нужны Python 3.9+ и работающий PostgreSQL 15+. Для обычного запуска нужен клиент `psql` 15+ на хосте; в Docker-режиме используется клиент из уже запущенного контейнера. Библиотеки pip и npm-драйвер БД на этом шаге не нужны.
 
 Скрипт **создаёт базу и её структуру на уже работающем сервере PostgreSQL**. Он не устанавливает PostgreSQL, не запускает системные службы и не меняет настройки сетевого доступа или авторизации сервера.
 
@@ -13,7 +13,7 @@
 Для создания схемы в **этой существующей пустой базе**:
 
 ```bash
-sudo python3 scripts/setup-postgres.py --docker --database tonik_db --adopt-empty
+sudo python3 scripts/postgres/setup-postgres.py --docker --database tonik_db --adopt-empty
 ```
 
 Если Docker доступен без sudo, запускай обычным пользователем. Ключ `--docker` использует psql из контейнера; клиент на хост устанавливать не нужно. Администратор берётся из `POSTGRES_USER`, его пароль остаётся в окружении контейнера. Пароли новых ролей вводятся скрыто или генерируются по Enter.
@@ -27,7 +27,7 @@ sudo python3 scripts/setup-postgres.py --docker --database tonik_db --adopt-empt
 Проверка схемы, входа и прав после создания:
 
 ```bash
-sudo python3 scripts/setup-postgres.py --docker --database tonik_db --check
+sudo python3 scripts/postgres/setup-postgres.py --docker --database tonik_db --check
 ```
 
 Обычный повторный запуск без `--check` применяет отсутствующие миграции и сохраняет записи. Для уже подготовленной базы `--adopt-empty` больше не нужен. Список полей и защита паролей описаны ниже.
@@ -35,7 +35,7 @@ sudo python3 scripts/setup-postgres.py --docker --database tonik_db --check
 Общая проверка Docker и таблиц также остаётся доступной:
 
 ```bash
-sudo python3 scripts/check-postgres-docker.py
+sudo python3 scripts/postgres/check-postgres-docker.py
 ```
 
 Она не создаёт схему: проверяет контейнер, порт, SQL-подключение, временную запись с откатом и наличие объектов. Код выхода 2 означает, что сервер работает, но структура приложения пока не завершена.
@@ -47,7 +47,7 @@ sudo python3 scripts/check-postgres-docker.py
 В терминале из корня проекта:
 
 ```bash
-python3 scripts/setup-postgres.py
+python3 scripts/postgres/setup-postgres.py
 ```
 
 Альтернатива: `npm run db:setup`.
@@ -61,7 +61,7 @@ python3 scripts/setup-postgres.py
 Отдельная проверка:
 
 ```bash
-python3 scripts/setup-postgres.py --check
+python3 scripts/postgres/setup-postgres.py --check
 ```
 
 Или `npm run db:check`. Для Docker используй команды с `--docker` из предыдущего раздела.
@@ -145,13 +145,13 @@ sudo -u postgres psql
 Если на сервере уже есть одноимённая база или роли, не созданные этим скриптом, он откажется их присваивать. В этом случае можно выбрать другое имя:
 
 ```bash
-python3 scripts/setup-postgres.py --database tonik_dev --env-file .env.postgres-dev.local
+python3 scripts/postgres/setup-postgres.py --database tonik_dev --env-file .env.postgres-dev.local
 ```
 
 Для проверки используй те же параметры:
 
 ```bash
-python3 scripts/setup-postgres.py --database tonik_dev --env-file .env.postgres-dev.local --check
+python3 scripts/postgres/setup-postgres.py --database tonik_dev --env-file .env.postgres-dev.local --check
 ```
 
 Не запускай несколько bootstrap-процессов одновременно с разными файлами реквизитов для одной базы. Создание ролей и базы сериализуется PostgreSQL advisory lock, но файлы реквизитов на разных машинах автоматически не синхронизируются.
@@ -198,7 +198,7 @@ IMPORT_DATABASE_URL=postgresql://tonik_importer:...@127.0.0.1:5432/tonik?sslmode
 ## Другой сервер
 
 ```bash
-python3 scripts/setup-postgres.py --host db.example.com --port 5432 --admin-user postgres --database tonik --sslmode verify-full
+python3 scripts/postgres/setup-postgres.py --host db.example.com --port 5432 --admin-user postgres --database tonik --sslmode verify-full
 ```
 
 Для удалённого сервера настрой доверенный сертификат libpq, например через `PGSSLROOTCERT`. Значение `prefer` по умолчанию предназначено для локального запуска и само по себе не гарантирует проверку подлинности удалённого сервера.

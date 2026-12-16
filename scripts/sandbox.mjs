@@ -31,7 +31,7 @@ export async function sandbox(port, prepare, host = '127.0.0.1') {
     server?.closeAllConnections();
   };
   try {
-    execFileSync(process.execPath, ['scripts/seed-db.mjs'], { env });
+    execFileSync(process.execPath, ['scripts/catalog/seed-db.mjs'], { env });
     repository = createSqliteRepository(env.SQLITE_PATH);
     database = await openDatabase(env.APP_DATABASE_PATH);
     await syncCatalog(database, repository);

@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import zipfile
 
-root = Path(__file__).resolve().parent.parent
+root = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument('--offline', action='store_true')
 offline = parser.parse_args().offline
@@ -37,7 +37,9 @@ with tempfile.TemporaryDirectory() as tmp:
                 out.write(path, name + '/' + path.relative_to(files).as_posix())
         for launcher in ['START.txt', 'start.sh', 'start.cmd']:
             out.write(root / 'distribution' / launcher, name + '/' + launcher)
-        out.write(root / 'public/audio/slow.wav', name + '/samples/slow.wav')
+        out.write(root / 'catalog/slow.wav', name + '/samples/slow.wav')
+        if offline:
+            out.write(root / "catalog/tracks.json", name + "/credits.json")
 digest = hashlib.sha256()
 with archive.open('rb') as stream:
     for block in iter(lambda: stream.read(1024 * 1024), b''):

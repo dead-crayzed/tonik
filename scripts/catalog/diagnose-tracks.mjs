@@ -1,7 +1,7 @@
 import { Resolver } from 'node:dns/promises';
 import { readFile } from 'node:fs/promises';
-import { validateSourceUrl } from '../apps/api/import/download.ts';
-import { curlProbe, curlBodyProbe } from '../apps/api/import/curl.ts';
+import { validateSourceUrl } from '../../apps/api/import/download.ts';
+import { curlProbe, curlBodyProbe } from '../../apps/api/import/curl.ts';
 
 const entries = JSON.parse(
   await readFile(new URL('./manifests/starter-tracks.json', import.meta.url), 'utf8'),

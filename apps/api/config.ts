@@ -43,7 +43,7 @@ export function readConfig(env = process.env, purpose = 'api') {
   }
   if (driver === 'supabase') {
     if (!config.secretKey || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.supabaseUrl)) {
-      throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY in server .env; see docs/DATABASE_GUIDE.md');
+      throw new Error('Set SUPABASE_URL and SUPABASE_SECRET_KEY in server .env');
     }
     if (!/^[a-z0-9-]+$/.test(config.bucket)) throw new Error('Invalid SUPABASE_AUDIO_BUCKET');
   }

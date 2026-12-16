@@ -12,7 +12,7 @@ import { createSqliteRepository } from '../apps/api/db/sqlite.ts';
 import { createMediaStorage } from '../apps/api/import/storage.ts';
 
 const entries = JSON.parse(
-  await readFile(new URL('../scripts/manifests/starter-tracks.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../scripts/catalog/manifests/starter-tracks.json', import.meta.url), 'utf8'),
 );
 
 test('manifest accepts reviewed sources, rejects missing approval, licenses and duplicate sources', () => {
@@ -68,7 +68,7 @@ test('FFmpeg creates two real MP3 variants and importer publishes only complete 
   const storage = createMediaStorage({ driver: 'sqlite', mediaRoot: join(directory, 'media') });
   try {
     await checkAudioTools();
-    const audio = await prepareAudio(resolve('public/audio/slow.wav'), join(directory, 'prepared'));
+    const audio = await prepareAudio(resolve('catalog/slow.wav'), join(directory, 'prepared'));
     assert.equal(audio.duration, 12);
     assert.deepEqual(
       audio.variants.map((item) => item.bitrate),

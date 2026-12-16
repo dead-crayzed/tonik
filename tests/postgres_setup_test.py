@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-SPEC = importlib.util.spec_from_file_location('postgres_setup', Path(__file__).resolve().parents[1] / 'scripts/setup-postgres.py')
+SPEC = importlib.util.spec_from_file_location('postgres_setup', Path(__file__).resolve().parents[1] / 'scripts/postgres/setup-postgres.py')
 setup = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(setup)
 

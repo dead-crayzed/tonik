@@ -1,6 +1,5 @@
 import '../apps/api/load-env.ts';
 import { fork, spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { readConfig } from '../apps/api/config.ts';
 import { connectionDiagnostic } from '../apps/api/db/connection-diagnostic.ts';
 
@@ -48,22 +47,15 @@ function watch(child) {
 process.once('SIGINT', () => stop());
 process.once('SIGTERM', () => stop());
 
-if (
-  config.driver === 'sqlite' &&
-  !existsSync(config.databasePath) &&
-  !env.APP_DATABASE_URL &&
-  env.NODE_ENV !== 'production'
-) {
-  console.log('Первый запуск. Подготавливаю локальную музыку…');
-  const seed = spawn(process.execPath, ['scripts/seed-db.mjs'], { env, stdio: 'inherit' });
+if (config.driver === 'sqlite' && !env.APP_DATABASE_URL && env.NODE_ENV !== 'production') {
+  console.log('Проверяю локальную музыку…');
+  const seed = spawn(process.execPath, ['scripts/catalog/seed-db.mjs'], { env, stdio: 'inherit' });
   children.add(seed);
   await new Promise((resolve) =>
     seed.once('close', (code) => {
       children.delete(seed);
       if (code && !stopping)
-        console.warn(
-          'Не удалось заполнить каталог. Проверь ffmpeg и ffprobe, затем выполни npm run db:seed.',
-        );
+        console.warn('Не удалось заполнить каталог. Проверь файлы catalog и выполни npm run db:seed.');
       resolve();
     }),
   );

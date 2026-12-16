@@ -32,7 +32,7 @@ npm ci
 npm run dev
 ```
 
-Откройте адрес Vite из терминала, обычно [localhost:5173](http://localhost:5173). API по умолчанию слушает порт 3001. При первом запуске с новым файлом каталога SQLite команда подготовит демозаписи. Существующий каталог сохраняется. Для дополнения каталога запустите `npm run db:seed` с выбранным драйвером. Команда пропускает уже установленные записи.
+Откройте адрес Vite из терминала, обычно [localhost:5173](http://localhost:5173). API по умолчанию слушает порт 3001. При запуске с локальной SQLite приложение устанавливает встроенную музыку и обновляет старые учебные записи. Ссылки в плейлистах и избранном сохраняются, теперь они ведут к новым композициям. Для других баз выполните `npm run db:seed`.
 
 По умолчанию используется SQLite. Файл `.env` необязателен. Если в старом `.env` выбран PostgreSQL, а все три URL подключения отсутствуют, локальный `npm run dev` сообщит о переходе на SQLite. Для постоянного выбора SQLite во всех командах установите `DATABASE_DRIVER=sqlite` в `.env`. Для PostgreSQL укажите `DATABASE_URL` и `IMPORT_DATABASE_URL` через `.env.postgres.local`. Запуск сервера через `npm start` и команды импорта строго используют выбранный драйвер. Ошибки соединения с настроенной БД требуют исправления реквизитов.
 
@@ -47,7 +47,7 @@ npm run dev
 
 ## Сборка архивов
 
-`python3 scripts/package-mvp.py` упаковывает исходники последнего коммита. `python3 scripts/package-mvp.py --offline` собирает Docker-образ linux/amd64 из рабочего дерева и сохраняет его в архиве. В папке `artifacts/` рядом с ZIP формируется файл SHA-256. Для воспроизводимости запускайте команды из чистой ветки.
+`python3 scripts/build/package-mvp.py` упаковывает исходники последнего коммита. `python3 scripts/build/package-mvp.py --offline` собирает Docker-образ linux/amd64 из рабочего дерева и сохраняет его в архиве. В папке `artifacts/` рядом с ZIP формируется файл SHA-256. Для воспроизводимости запускайте команды из чистой ветки.
 
 ## Team
 
@@ -67,3 +67,12 @@ All contributors should read [Team Guide](docs/TONIK_TEAM_GUIDE.md) before start
 ## License
 
 No license has been selected yet. All rights are reserved until a license is added.
+
+## Каталог и структура
+
+14 записей [Kevin MacLeod](https://incompetech.com/music/royalty-free/) и [Scott Buckley](https://www.scottbuckley.com.au/library/) распространяются по [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Для каждого трека взят отрезок 00:06–00:51, добавлены плавное начало и окончание. [Названия, авторы и ссылки на оригиналы](catalog/tracks.json).
+
+- `apps/web` и `apps/api` содержат клиент и сервер. Общие типы лежат в `packages/contracts`.
+- `catalog` хранит готовые MP3 128 и 192 кбит/с и два учебных WAV для проверки студии. Для воспроизведения каталога через `npm run dev` достаточно Node.js 26 и установленных через `npm ci` зависимостей. Студия и импорт используют FFmpeg и ffprobe.
+- `scripts/catalog` отвечает за установку, проверку и импорт записей. В `scripts/postgres` находятся необязательные инструменты PostgreSQL. В `scripts/build` собраны подготовка веб-сборки и упаковка архивов.
+- `distribution` содержит инструкции и файлы запуска Docker. На ARM используйте исходники для сборки образа под свою архитектуру.

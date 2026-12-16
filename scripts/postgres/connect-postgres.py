@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def enable_postgres(path):
@@ -56,7 +56,7 @@ def main():
     command = ['node']
     if (ROOT / '.env').is_file():
         command.append('--env-file-if-exists=.env')
-    command.append('scripts/check-postgres-connection.mjs')
+    command.append('scripts/postgres/check-postgres-connection.mjs')
     subprocess.run(command, cwd=ROOT, env={**os.environ, 'DATABASE_DRIVER': 'postgres'}, check=True)
     enable_postgres(ROOT / '.env')
     print('Готово: .env переключён на PostgreSQL. Существующие другие настройки сохранены.')

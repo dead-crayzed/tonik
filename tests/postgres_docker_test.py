@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
-SPEC = importlib.util.spec_from_file_location('postgres_docker', Path(__file__).resolve().parents[1] / 'scripts/check-postgres-docker.py')
+SPEC = importlib.util.spec_from_file_location('postgres_docker', Path(__file__).resolve().parents[1] / 'scripts/postgres/check-postgres-docker.py')
 checker = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(checker)
 

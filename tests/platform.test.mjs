@@ -154,7 +154,7 @@ test('library, search, profile, visibility, moderation and safe file replacement
   assert.equal((await reader('library')).following[0].avatar, profile.avatar);
   const draft = await artist('releases', 'POST', { title: 'Ветер' }, 201);
   const path = 'releases/' + draft.id;
-  const wav = await readFile('public/audio/bloom.wav');
+  const wav = await readFile('catalog/slow.wav');
   const v1 = await artist(path + '/audio?format=wav', 'PUT', wav);
   await artist(path + '/audio?format=wav', 'PUT', Buffer.from('broken'), 422);
   await artist(v1.audio.slice(5), 'HEAD');

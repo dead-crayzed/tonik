@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 import { sandbox } from './sandbox.mjs';
-import { synthesize, sessions } from './demoMusic.ts';
+import { readFile } from 'node:fs/promises';
 
 function client(url) {
   let cookie = '';
@@ -51,13 +51,7 @@ await sandbox(
     const release = await artist('releases', { title: 'Вторая сторона' });
     const path = 'releases/' + release.id;
     await artist(path + '/cover', await png('v2-02'), 'PUT');
-    const sound = synthesize({
-      ...sessions[1],
-      bpm: 120,
-      root: 48,
-      melody: [0, 7, 12, 7, 15, 14, 7, 3],
-      chords: [0, 10, 7, 5],
-    });
+    const sound = await readFile('catalog/studio.wav');
     await artist(path + '/audio?format=wav', sound, 'PUT');
     await artist(
       path,

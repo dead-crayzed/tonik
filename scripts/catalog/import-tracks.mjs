@@ -1,18 +1,18 @@
-import '../apps/api/load-env.ts';
+import '../../apps/api/load-env.ts';
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { readConfig } from '../apps/api/config.ts';
-import { createRepository } from '../apps/api/db/index.ts';
-import { connectionDiagnostic } from '../apps/api/db/connection-diagnostic.ts';
-import { createMediaStorage } from '../apps/api/import/storage.ts';
-import { checkAudioTools } from '../apps/api/import/audio.ts';
-import { validateManifest } from '../apps/api/import/manifest.ts';
-import { downloadAudio } from '../apps/api/import/download.ts';
-import { checkCurl } from '../apps/api/import/curl.ts';
-import { acquireImportLock } from '../apps/api/import/lock.ts';
-import { installTrack } from '../apps/api/import/install.ts';
+import { readConfig } from '../../apps/api/config.ts';
+import { createRepository } from '../../apps/api/db/index.ts';
+import { connectionDiagnostic } from '../../apps/api/db/connection-diagnostic.ts';
+import { createMediaStorage } from '../../apps/api/import/storage.ts';
+import { checkAudioTools } from '../../apps/api/import/audio.ts';
+import { validateManifest } from '../../apps/api/import/manifest.ts';
+import { downloadAudio } from '../../apps/api/import/download.ts';
+import { checkCurl } from '../../apps/api/import/curl.ts';
+import { acquireImportLock } from '../../apps/api/import/lock.ts';
+import { installTrack } from '../../apps/api/import/install.ts';
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -25,7 +25,7 @@ async function main() {
   });
   if (values.help) {
     console.log(
-      'Установка настоящих треков из проверенного списка.\n\nnpm run tracks:import -- --dry-run\nnpm run tracks:import\nnpm run tracks:import -- --downloader=curl\nnpm run tracks:import -- --downloader=curl-range\nnpm run tracks:diagnose\nnpm run tracks:import -- scripts/manifests/my-tracks.json\n\nНужны FFmpeg/ffprobe и доступ к источнику музыки. Запускай без sudo.',
+      'Установка настоящих треков из проверенного списка.\n\nnpm run tracks:import -- --dry-run\nnpm run tracks:import\nnpm run tracks:import -- --downloader=curl\nnpm run tracks:import -- --downloader=curl-range\nnpm run tracks:diagnose\nnpm run tracks:import -- scripts/catalog/manifests/my-tracks.json\n\nНужны FFmpeg/ffprobe и доступ к источнику музыки. Запускай без sudo.',
     );
     return;
   }
@@ -36,7 +36,7 @@ async function main() {
       'Укажи один JSON manifest или используй список по умолчанию. Справка: npm run tracks:import -- --help',
     );
   }
-  const manifest = resolve(positionals[0] || 'scripts/manifests/starter-tracks.json');
+  const manifest = resolve(positionals[0] || 'scripts/catalog/manifests/starter-tracks.json');
   const entries = validateManifest(JSON.parse(await readFile(manifest, 'utf8')));
   console.log(`Проверено записей: ${entries.length}.`);
   for (const item of entries) console.log(`  ${item.title} — ${item.author} · ${item.license}`);

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
-  <title>До рассвета</title>
+  <title>Kevin MacLeod — Fluffing a Duck</title>
   <rect width="420" height="420" fill="#24204b"/>
   <defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffd369"/><stop offset="1" stop-color="#ff5069"/></linearGradient></defs>
   <circle cx="210" cy="172" r="137" fill="url(#sun)"/>

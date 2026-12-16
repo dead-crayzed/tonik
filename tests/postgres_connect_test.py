@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-SPEC = importlib.util.spec_from_file_location('connect_postgres', Path(__file__).resolve().parents[1] / 'scripts/connect-postgres.py')
+SPEC = importlib.util.spec_from_file_location('connect_postgres', Path(__file__).resolve().parents[1] / 'scripts/postgres/connect-postgres.py')
 connect = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(connect)
 

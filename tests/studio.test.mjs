@@ -94,7 +94,7 @@ test('artist lifecycle: sessions, ownership, private audio, publish, edit, unpub
       422,
     );
     assert.equal((await request(handler, '/public')).data.items.length, 0);
-    const wav = await readFile(new URL('../public/audio/midnight.wav', import.meta.url));
+    const wav = await readFile(new URL('../catalog/slow.wav', import.meta.url));
     const uploaded = await request(handler, `${path}/audio?format=wav`, 'PUT', wav, cookie);
     assert.equal(uploaded.status, 200);
     track = uploaded.data;

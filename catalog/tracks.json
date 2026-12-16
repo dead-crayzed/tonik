@@ -1,0 +1,114 @@
+[
+  {
+    "id": "midnight",
+    "title": "Bit Quest",
+    "author": "Kevin MacLeod",
+    "genre": "Chiptune",
+    "mood": "Зарядиться",
+    "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bit%20Quest.mp3"
+  },
+  {
+    "id": "slow",
+    "title": "Wallpaper",
+    "author": "Kevin MacLeod",
+    "genre": "Electronic",
+    "mood": "Для фокуса",
+    "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wallpaper.mp3"
+  },
+  {
+    "id": "bloom",
+    "title": "Origami",
+    "author": "Scott Buckley",
+    "genre": "Ambient",
+    "mood": "Помечтать",
+    "url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/10/Origami.mp3"
+  },
+  {
+    "id": "ocean",
+    "title": "Music for Manatees",
+    "author": "Kevin MacLeod",
+    "genre": "Ambient",
+    "mood": "Расслабиться",
+    "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Music%20for%20Manatees.mp3"
+  },
+  {
+    "id": "orbit",
+    "title": "New Friendly",
+    "author": "Kevin MacLeod",
+    "genre": "Electronic",
+    "mood": "Для фокуса",
+    "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/New%20Friendly.mp3"
+  },
+  {
+    "id": "golden",
+    "title": "Carefree",
+    "author": "Kevin MacLeod",
+    "genre": "Pop",
+    "mood": "Расслабиться",
+    "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3"
+  },
+  {
+    "id": "v2-01",
+    "title": "Life of Riley",
+    "author": "Kevin MacLeod",
+    "genre": "Pop",
+    "mood": "Расслабиться",
+    "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Life%20of%20Riley.mp3"
+  },
+  {
+    "id": "v2-02",
+    "title": "Song Of The Forge",
+    "author": "Scott Buckley",
+    "genre": "Orchestral",
+    "mood": "Зарядиться",
+    "url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/11/SongOfTheForge.mp3"
+  },
+  {
+    "id": "v2-03",
+    "title": "Born Of The Sky",
+    "author": "Scott Buckley",
+    "genre": "Orchestral",
+    "mood": "Помечтать",
+    "url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/08/BornOfTheSky.mp3"
+  },
+  {
+    "id": "v2-04",
+    "title": "Sneaky Snitch",
+    "author": "Kevin MacLeod",
+    "genre": "Jazz",
+    "mood": "Для фокуса",
+    "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3"
+  },
+  {
+    "id": "v2-05",
+    "title": "Fluffing a Duck",
+    "author": "Kevin MacLeod",
+    "genre": "Jazz",
+    "mood": "Зарядиться",
+    "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fluffing%20a%20Duck.mp3"
+  },
+  {
+    "id": "v2-06",
+    "title": "Memories Of Stone",
+    "author": "Scott Buckley",
+    "genre": "Ambient",
+    "mood": "Для фокуса",
+    "url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2026/02/MemoriesOfStone.mp3"
+  },
+  {
+    "id": "v2-07",
+    "title": "Starfire",
+    "author": "Scott Buckley",
+    "genre": "Orchestral",
+    "mood": "Помечтать",
+    "url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2026/01/Starfire.mp3"
+  },
+  {
+    "id": "v2-08",
+    "title": "Penumbra",
+    "author": "Scott Buckley",
+    "genre": "Ambient",
+    "mood": "Расслабиться",
+    "url": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/07/Penumbra.mp3"
+  }
+]

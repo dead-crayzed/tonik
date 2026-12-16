@@ -39,6 +39,7 @@ test('dev starts API before Vite when a local PostgreSQL configuration has no UR
         API_HOST: '127.0.0.1',
         API_PORT: String(apiPort),
         SQLITE_PATH: sqlite,
+        MEDIA_ROOT: join(root, 'media'),
         APP_DATABASE_PATH: join(root, 'app.sqlite'),
         SKIP_LEGACY_MIGRATION: 'true',
       },

@@ -75,7 +75,7 @@ npm run tracks:import -- --downloader=curl-range
 
 ## Что будет установлено
 
-В `scripts/manifests/starter-tracks.json` подготовлены две записи Kevin MacLeod:
+В `scripts/catalog/manifests/starter-tracks.json` подготовлены две записи Kevin MacLeod:
 
 - **Carefree** — [страница источника](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037).
 - **Sneaky Snitch** — [страница источника](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1100772).
