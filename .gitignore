@@ -45,3 +45,15 @@ test-results/
 *.tsbuildinfo
 .vite/
 artifacts/
+
+# Local AI assistant configuration
+.codex/
+.codex
+.chatgpt/
+.chatgpt
+chatgpt/
+.claude/
+.cursor/
+.windsurf/
+AGENTS.md
+CLAUDE.md
