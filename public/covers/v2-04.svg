@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+  <title>Kevin MacLeod — Sneaky Snitch</title>
+  <rect width="420" height="420" fill="#d9fd56"/>
+  <defs><pattern id="m" width="210" height="210" patternUnits="userSpaceOnUse">
+  <path fill="#201f32" d="M84 10h42v42h42v32h32v42h-32v32h-42v42H84v-42H42v-32H10V84h32V52h42z"/>
+  <path fill="#b89cff" d="M84 31h42v42h42v53h-42v42H84v-42H42V73h42z"/>
+  <path fill="#fff1ce" d="M84 84h42v42H84z"/>
+  </pattern></defs><path fill="url(#m)" d="M0 0h420v420H0z"/>
+</svg>

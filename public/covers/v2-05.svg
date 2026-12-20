@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+  <title>Kevin MacLeod — Fluffing a Duck</title>
+  <rect width="420" height="420" fill="#24204b"/>
+  <defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffd369"/><stop offset="1" stop-color="#ff5069"/></linearGradient></defs>
+  <circle cx="210" cy="172" r="137" fill="url(#sun)"/>
+  <path d="M0 151H420M0 176H420M0 203H420M0 230H420" stroke="#24204b" stroke-width="9"/>
+  <path d="M0 173h48v37h32v-67h20v94h26v-55h24v62h120v-34h27v-86h35v98h17v-47h40v23h31v222H0Z" fill="#131127"/>
+  <path d="M206 248 89 420M215 248l112 172M0 260h420M0 278h420M0 304h420M0 341h420M0 390h420" stroke="#a585ff" stroke-width="3"/>
+</svg>

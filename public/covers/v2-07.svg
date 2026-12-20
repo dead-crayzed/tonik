@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+  <title>Scott Buckley — Starfire</title>
+  <rect width="420" height="420" fill="#f8bda0"/>
+  <circle cx="227" cy="209" r="123" fill="#f75341"/>
+  <path d="M0 191h420v229H0Z" fill="#594494"/>
+  <path d="M0 191h154l-41 36 86 34H77l64 28H0Z" fill="#392e66"/>
+  <path d="M420 203 290 236l81 28-171 31 86 24L28 420h392Z" fill="#191936"/>
+  <path d="M0 165q165 78 395-41M344 75v141M65 101v111M0 172h420" stroke="#191936" stroke-width="7" fill="none"/>
+  <path d="M137 214h130m-92 14h99m-82 19h39m-21 22h92" stroke="#fc9f79" stroke-width="5"/>
+</svg>

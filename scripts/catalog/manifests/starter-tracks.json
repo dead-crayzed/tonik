@@ -1,0 +1,38 @@
+[
+  {
+    "id": "incompetech-carefree",
+    "title": "Carefree",
+    "author": "Kevin MacLeod",
+    "genre": "Acoustic",
+    "mood": "Зарядиться",
+    "image": "/covers/golden.svg",
+    "provider": "incompetech",
+    "sourceId": "USUAN1400037",
+    "sourceUrl": "https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037",
+    "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Carefree — Kevin MacLeod (incompetech.com). Creative Commons Attribution 4.0.",
+    "evidenceUrl": "https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037",
+    "reviewedAt": "2026-11-15T00:00:00+04:00",
+    "approved": true
+  },
+  {
+    "id": "incompetech-sneaky-snitch",
+    "title": "Sneaky Snitch",
+    "author": "Kevin MacLeod",
+    "genre": "Soundtrack",
+    "mood": "Для фокуса",
+    "image": "/covers/orbit.svg",
+    "provider": "incompetech",
+    "sourceId": "USUAN1100772",
+    "sourceUrl": "https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1100772",
+    "downloadUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Sneaky Snitch — Kevin MacLeod (incompetech.com). Creative Commons Attribution 4.0.",
+    "evidenceUrl": "https://bensound.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100772",
+    "reviewedAt": "2026-11-15T00:00:00+04:00",
+    "approved": true
+  }
+]

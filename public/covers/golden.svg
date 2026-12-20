@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+    <title>Kevin MacLeod — Carefree</title>
+    <style>@media(max-width:360px){.caption{display:none}}</style>
+    <rect width="420" height="420" fill="#d6a45d"/>
+    <circle cx="210" cy="210" r="136" fill="#e7c38a"/>
+    <circle cx="210" cy="210" r="105" fill="#d68b4d"/>
+    <circle cx="210" cy="210" r="72" fill="#b96c40"/>
+    <path d="M0 270q110-40 210 0t210 0v150H0Z" fill="#a0a179"/>
+    <path d="M0 319q110-40 210 0t210 0v101H0Z" fill="#707f5d"/>
+    <path d="M0 374q110-40 210 0t210 0v46H0Z" fill="#4f634a"/>
+    <g class="caption">
+    <text x="24" y="50" font-family="Arial,sans-serif" font-size="10" letter-spacing="3" fill="#594329">KEVIN MACLEOD</text>
+    <rect x="16" y="365" width="388" height="38" rx="3" fill="#d6a45d" fill-opacity=".9"/>
+    <text x="26" y="389" font-family="Arial,sans-serif" font-size="15" letter-spacing="2" fill="#594329">CAREFREE</text>
+    <text x="388" y="389" text-anchor="end" font-family="Arial,sans-serif" font-size="9" fill="#594329">t.</text>
+    </g>
+    </svg>

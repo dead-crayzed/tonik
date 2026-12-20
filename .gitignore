@@ -23,15 +23,37 @@ logs/
 *.swp
 *~
 
-# Node.js (if selected later)
+# Node.js
 node_modules/
 dist/
 build/
 coverage/
 
-# Python (if selected later)
+# Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 .pytest_cache/
+
+.data/
+*.local
+*.sqlite*
+playwright-report/
+test-results/
+.blob-report/
+*.tsbuildinfo
+.vite/
+artifacts/
+
+# Local AI assistant configuration
+.codex/
+.codex
+.chatgpt/
+.chatgpt
+chatgpt/
+.claude/
+.cursor/
+.windsurf/
+AGENTS.md
+CLAUDE.md

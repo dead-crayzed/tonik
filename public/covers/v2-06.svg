@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+  <title>Scott Buckley — Memories Of Stone</title>
+  <rect width="420" height="420" fill="#89b3b3"/>
+  <g stroke="#325351" stroke-width="6" stroke-linecap="round">
+  <path d="M0 148 74 74m-46 78 91-91m5 39 37-37m18 23 46-46m2 41 86-86m-31 72 40-40m14 81 62-62m-38 91 62-62M15 420l85-85m-26 84 54-54m25 20 24-24m4 57 95-95m-10 78 51-51m-1 60 65-65m-1 64 65-65"/></g>
+  <g transform="rotate(-12 210 210)"><rect x="50" y="109" width="320" height="206" rx="18" fill="#1c3135"/>
+  <rect x="67" y="130" width="286" height="122" rx="7" fill="#f5cd78"/><rect x="75" y="161" width="270" height="65" fill="#e06239"/>
+  <rect x="110" y="160" width="200" height="65" rx="32" fill="#1c3135"/>
+  <g fill="#f4edca"><circle cx="144" cy="193" r="19"/><circle cx="276" cy="193" r="19"/></g><path fill="#456769" d="M98 315l16-45h192l17 45Z"/></g>
+</svg>
